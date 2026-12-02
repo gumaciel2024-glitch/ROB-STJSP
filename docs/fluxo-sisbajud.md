@@ -40,3 +40,9 @@ Fonte: quatro capturas de tela e orientações fornecidas pelo responsável pelo
 - Identificar ambiente autorizado de testes e elementos HTML/DOM; imagens não identificam seletores confiáveis.
 
 Nenhuma integração real implementada nesta atualização. Não armazenar credenciais ou dados reais no repositório público.
+
+## Complemento — inclusão do executado e valor (02/12/2026)
+
+As novas capturas e a descrição do responsável confirmam dois controles distintos: botão azul de inclusão do documento e botão azul de aplicação do valor. A tabela resultante mostra identificação, relacionamentos, atingidas, valor do bloqueio, opções de conta salário e conta única, e ações. O tipo de ordem exibido é Solidária. A conferência humana deve comparar identificação e valor com a planilha, sem alterar opções adicionais não autorizadas. Para múltiplos executados, a semântica do valor coletivo ainda precisa ser confirmada. Não foram incluídos dados pessoais nem imagens no repositório.
+
+A etapa de salvamento e autorização permanece pendente de levantamento. Não houve integração real nem teste no sistema.
