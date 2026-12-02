@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.3.0 — 2026-12-02
+- Adicionado teste isolado de movimento e clique físico com PyAutoGUI.
+- Interface de calibração, contagem regressiva, interrupção e página HTML local.
+- Configuração de referência Windows 11, Edge, 1366 × 768, 100%.
+- Teste presencial pendente; sem integração SISBAJUD, reconhecimento visual ou preenchimento automático.
+
 ## 0.2.0 — 2026-12-02
 - Adicionado simulador local de minuta com botão + Nova e preenchimento da prévia.
 - Integrada seleção de uma linha válida ao importador.
