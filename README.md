@@ -26,3 +26,6 @@ Formate processo e documento como texto antes de inserir dados. Use número CNJ 
 - Mapear fluxo institucional antes de implementar integração; não contornar controles de acesso.
 
 Não inclua dados reais ou credenciais no GitHub. Repositório público.
+
+## Simulação local (v0.2.0)
+Carregue a planilha, selecione uma linha válida, clique em Simular minuta e depois em + Nova (simulação). A prévia é somente leitura e não acessa o SISBAJUD. Testes no Windows pendentes.
