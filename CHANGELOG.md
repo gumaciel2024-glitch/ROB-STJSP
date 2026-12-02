@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.1.2 — 2026-12-02
+- Complementado o mapeamento visual da inclusão do executado e da aplicação do valor.
+- Registrada a conferência de identificação e valor e as opções adicionais observadas.
+- Mantidas pendentes as telas de salvamento e autorização e a regra para múltiplos executados.
+- Alteração documental; sem dados pessoais, integração ou testes no SISBAJUD.
+
 ## 0.1.1 — 2026-12-02
 - Documentado o fluxo observado nas quatro telas do SISBAJUD.
 - Registrados parâmetros fixos: vara 76834, execução fiscal, bloqueio simples, sem repetição.
