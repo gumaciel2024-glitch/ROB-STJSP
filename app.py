@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 import re
 import unicodedata
 from openpyxl import load_workbook
+from simulador import show_simulation
 
 HEADERS = ("Magistrado", "Número do processo", "Nome do exequente",
            "Nome do executado", "Documento do executado", "Valor da CDA")
@@ -97,7 +98,7 @@ def read_sheet(path):
 
 def main():
     root = tk.Tk()
-    root.title("ROB-STJSP | Importador v0.1")
+    root.title("ROB-STJSP | Importador v0.2.0")
     root.geometry("1200x650")
     frame = ttk.Frame(root, padding=18)
     frame.pack(fill="both", expand=True)
@@ -122,7 +123,9 @@ def main():
     x.grid(row=1,column=0,sticky="ew")
     table_frame.rowconfigure(0,weight=1)
     table_frame.columnconfigure(0,weight=1)
+    imported = {}
     def clear():
+        imported.clear()
         tree.delete(*tree.get_children())
         status.set("Nenhuma planilha carregada.")
     def load():
@@ -137,10 +140,22 @@ def main():
             return
         for n, values, errors in records:
             display = ["" if v is None else str(v) for v in values]
-            tree.insert("", "end", values=[n, *display, "; ".join(errors) or "Válido"],
+            item = tree.insert("", "end", values=[n, *display, "; ".join(errors) or "Válido"],
                         tags=("error",) if errors else ())
+            imported[item] = (values, errors)
         invalid = sum(bool(e) for _,_,e in records)
         status.set(f"Total: {len(records)} | Válidos: {len(records)-invalid} | Inválidos: {invalid}")
+    def simulate():
+        selection = tree.selection()
+        if len(selection) != 1 or selection[0] not in imported:
+            messagebox.showinfo("Simulação", "Selecione uma única linha da planilha.")
+            return
+        values, errors = imported[selection[0]]
+        if errors:
+            messagebox.showwarning("Simulação", "Corrija os erros da linha antes de continuar.")
+            return
+        show_simulation(root, values, parse_money)
+    ttk.Button(toolbar,text="Simular minuta",command=simulate).pack(side="left",padx=8)
     ttk.Button(toolbar,text="Carregar planilha",command=load).pack(side="left")
     ttk.Button(toolbar,text="Limpar",command=clear).pack(side="left",padx=8)
     ttk.Label(frame,textvariable=status).pack(anchor="w",pady=10)
