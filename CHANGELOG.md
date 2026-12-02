@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.2.0 — 2026-12-02
+- Adicionado simulador local de minuta com botão + Nova e preenchimento da prévia.
+- Integrada seleção de uma linha válida ao importador.
+- Sem interação com o SISBAJUD, salvamento ou protocolo; testes no Windows pendentes.
+
 ## 0.1.2 — 2026-12-02
 - Complementado o mapeamento visual da inclusão do executado e da aplicação do valor.
 - Registrada a conferência de identificação e valor e as opções adicionais observadas.
