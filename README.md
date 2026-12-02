@@ -29,3 +29,6 @@ Não inclua dados reais ou credenciais no GitHub. Repositório público.
 
 ## Simulação local (v0.2.0)
 Carregue a planilha, selecione uma linha válida, clique em Simular minuta e depois em + Nova (simulação). A prévia é somente leitura e não acessa o SISBAJUD. Testes no Windows pendentes.
+
+## Teste RPA isolado (v0.3.0)
+Configuração de referência: Windows 11, Edge, 1366 × 768, escala 100%. Instale as dependências atualizadas e execute `.\.venv\Scripts\python.exe teste_rpa.py`. Abra a página de teste, calibre com o cursor sobre o botão local, inicie e volte à mesma página sem mover a janela. Use somente a página de teste; coordenadas não identificam a janela ativa. O navegador aberto é o padrão do Windows. Confira a mensagem de sucesso na página. Interrompa com o botão Parar ou o fail-safe do PyAutoGUI. Não execute com sistemas reais abertos. Teste presencial pendente.
