@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.5.0 — 2026-12-03
+- Adicionado módulo de reconhecimento visual OpenCV com rejeição de alvos ausentes ou ambíguos.
+- Adicionado teste supervisionado de clique único com referência visual em memória, reutilizável na sessão.
+- Adicionado inicializador Windows e dependências.
+- Teste presencial pendente; abertura do cadastro conferida manualmente, sem preenchimento ou protocolo.
+
 ## 0.4.2 — 2026-12-03
 - Registrada a validação presencial do primeiro clique no SISBAJUD, conforme relato do responsável: o mouse clicou no local indicado.
 - Próxima etapa proposta: reconhecer automaticamente o botão de navegação e validar a abertura do cadastro, sem preencher ou salvar.
