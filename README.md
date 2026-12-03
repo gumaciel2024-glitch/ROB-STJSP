@@ -61,3 +61,6 @@ Extraia todo o ZIP e execute `INSTALAR.bat` com dois cliques. Se Python estiver 
 
 ## Primeiro clique supervisionado (v0.4.0)
 Teste exclusivamente de navegação, por usuário autorizado. Abra manualmente o SISBAJUD no Edge, na tela Minutas Pendentes. Execute INICIAR_TESTE.bat (após INSTALAR.bat). Clique em Calibrar + Nova, retorne ao Edge e mantenha o cursor sobre o botão até terminar a contagem. Retorne ao painel, clique em Iniciar teste, confirme e volte à mesma tela. O programa verifica título e identificador da janela, resolução e recorte visual do ponto antes de um único clique. O recorte fica apenas em memória. Não preenche, salva ou protocola. A calibração deve ser repetida a cada tentativa. Não é identificação semântica do botão: confira o alvo manualmente. Teste presencial pendente; variações visuais ou de título podem cancelar o teste. O teste local anterior foi validado pelo responsável.
+
+## Pastas de rede (UNC)
+A partir da revisão 0.4.1, os arquivos BAT usam pushd/popd para acessar a pasta do projeto, inclusive em compartilhamentos de rede. Se a política institucional impedir o mapeamento temporário ou a criação do ambiente virtual na rede, consulte o suporte de TI. Teste presencial pendente.
