@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.6.0 — 2026-12-03
+- Criado seletor de imagem por arraste e painel central com 11 alvos.
+- Adicionados comandos de captura, validação, clique individual supervisionado e interrupção.
+- Verificação visual do título de cadastro para testes de foco em campos.
+- Inclusão do executado e aplicação do valor disponíveis apenas para reconhecimento, sem cliques nesta versão.
+- Adicionado inicializador compatível com UNC. Teste presencial pendente.
+
 ## 0.5.1 — 2026-12-03
 - Registrada calibração da v0.5.0 informada pelo responsável.
 - Documentado padrão de janela de calibração com seleção de região por arraste, inspirado no projeto de referência.
