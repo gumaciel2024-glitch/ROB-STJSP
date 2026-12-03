@@ -1,6 +1,10 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+pushd "%~dp0" || (
+ echo ERRO: nao foi possivel acessar a pasta do projeto.
+ pause
+ exit /b 1
+)
 title ROB-STJSP - Instalador
 echo Verificando Python...
 py -3.12 -c "import sys" >nul 2>&1
@@ -20,6 +24,7 @@ winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-s
 if errorlevel 1 goto missing
 echo Feche esta janela e execute novamente este arquivo para atualizar o PATH.
 pause
+popd
 exit /b 0
 :setup
 if not exist requirements.txt (
@@ -39,6 +44,7 @@ if errorlevel 1 goto failed
 echo Instalacao concluida com sucesso.
 echo Para executar: .venv\Scripts\python.exe teste_rpa.py
 pause
+popd
 exit /b 0
 :missing
 echo Instale Python 3.12 em https://www.python.org/downloads/windows/
@@ -46,4 +52,5 @@ echo Marque Add Python to PATH. Depois reabra este instalador.
 :failed
 echo Instalacao nao concluida. Confira as mensagens acima.
 pause
+popd
 exit /b 1
