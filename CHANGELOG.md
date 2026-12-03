@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.4.2 — 2026-12-03
+- Registrada a validação presencial do primeiro clique no SISBAJUD, conforme relato do responsável: o mouse clicou no local indicado.
+- Próxima etapa proposta: reconhecer automaticamente o botão de navegação e validar a abertura do cadastro, sem preencher ou salvar.
+- Alteração exclusivamente documental; não houve novo teste independente nem alteração do motor RPA.
+
 ## 0.4.1 — 2026-12-03
 - Corrigidos INSTALAR.bat e INICIAR_TESTE.bat para usar pushd/popd em caminhos UNC.
 - Adicionada mensagem de erro caso a pasta não possa ser acessada.
