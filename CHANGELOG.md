@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.3.1 — 2026-12-03
+- Adicionado INSTALAR.bat para preparar Python e dependências no Windows.
+- Criado ambiente virtual local e verificação de importações.
+- Teste presencial do instalador pendente.
+
 ## Documentação
 - Documentado como instalar o Python no Windows quando os comandos `py` e `python` estão indisponíveis, criar o ambiente virtual e verificar as dependências.
 
