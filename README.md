@@ -67,3 +67,6 @@ A partir da revisão 0.4.1, os arquivos BAT usam pushd/popd para acessar a pasta
 
 ## Reconhecimento visual (v0.5.0)
 Execute INICIAR_RECONHECIMENTO.bat. Abra a tela Minutas Pendentes no Edge e capture os cantos superior esquerdo e inferior direito do botão + Nova, usando a contagem regressiva para retornar ao navegador. Capture somente o botão. Clique em Iniciar reconhecimento e confirme. Retorne à mesma tela. O programa procura uma correspondência única e revalida antes de um clique. A referência permanece em memória durante a sessão; não é salva. Mudanças de aparência, zoom, título ou resolução podem cancelar. A abertura do cadastro é conferida manualmente. Não preenche, salva ou protocola. Teste presencial pendente.
+
+## Painel central de calibração (v0.6.0)
+Execute INICIAR_CALIBRACAO.bat ou `python painel_calibracao.py`. Capture cada alvo por seleção de região após a janela minimizar; Esc cancela. Selecione um alvo e valide a correspondência visual. Para testes de foco em campos, calibre primeiro o título do cadastro. Cada clique habilitado exige confirmação e é individual. Inclusão do executado e aplicação do valor são somente referências visuais nesta versão; não há digitação, salvamento ou protocolo. As referências permanecem em memória. Testes presenciais pendentes.
