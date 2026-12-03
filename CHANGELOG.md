@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.4.1 — 2026-12-03
+- Corrigidos INSTALAR.bat e INICIAR_TESTE.bat para usar pushd/popd em caminhos UNC.
+- Adicionada mensagem de erro caso a pasta não possa ser acessada.
+- Documentada a compatibilidade pretendida com pastas de rede; teste presencial pendente.
+
 ## 0.4.0 — 2026-12-03
 - Validação do teste local anterior informada pelo responsável.
 - Adicionado primeiro_clique.py para teste supervisionado de um único clique de navegação no Edge.
