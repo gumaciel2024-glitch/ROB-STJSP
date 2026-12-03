@@ -2,12 +2,35 @@
 
 Protótipo local para Windows. Importa e valida planilhas; não acessa nem protocola no SISBAJUD.
 
-## Executar
-Instale Python 3.11 ou superior com Tkinter. No PowerShell, na pasta do projeto:
+## Instalar e executar no Windows
+
+O projeto requer Python 3.11 ou superior com Tkinter. Se `py` não for reconhecido, verifique se `python` funciona:
 
 ```powershell
-py -m venv .venv
+python --version
+```
+
+Se o resultado indicar que o Python não foi encontrado ou abrir a Microsoft Store, instale o Python pelo PowerShell:
+
+```powershell
+winget install --id Python.Python.3.12 --exact
+```
+
+Se o WinGet também estiver indisponível, use o [instalador oficial do Python para Windows](https://www.python.org/downloads/windows/) e marque **Add python.exe to PATH**. Após instalar, feche e reabra o terminal e confirme a instalação com `python --version`.
+
+Abra o PowerShell na pasta que contém `requirements.txt` e execute:
+
+```powershell
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import tkinter, openpyxl, pyautogui"
+```
+
+Se apenas `py` estiver disponível, use `py -m venv .venv` para criar o ambiente. Os demais comandos usam diretamente o Python do ambiente virtual.
+
+Para abrir o importador de planilhas:
+
+```powershell
 .\.venv\Scripts\python.exe app.py
 ```
 

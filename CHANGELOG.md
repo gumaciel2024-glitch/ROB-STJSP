@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## Documentação
+- Documentado como instalar o Python no Windows quando os comandos `py` e `python` estão indisponíveis, criar o ambiente virtual e verificar as dependências.
+
 ## 0.3.0 — 2026-12-02
 - Adicionado teste isolado de movimento e clique físico com PyAutoGUI.
 - Interface de calibração, contagem regressiva, interrupção e página HTML local.
