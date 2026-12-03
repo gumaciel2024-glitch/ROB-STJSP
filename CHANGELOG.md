@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.4.0 — 2026-12-03
+- Validação do teste local anterior informada pelo responsável.
+- Adicionado primeiro_clique.py para teste supervisionado de um único clique de navegação no Edge.
+- Adicionado INICIAR_TESTE.bat.
+- Verificações de janela ativa, resolução e recorte visual em memória; confirmação manual e contagem regressiva.
+- Sem preenchimento, salvamento ou protocolo. Teste no Windows e no SISBAJUD pendente.
+
 ## 0.3.1 — 2026-12-03
 - Adicionado INSTALAR.bat para preparar Python e dependências no Windows.
 - Criado ambiente virtual local e verificação de importações.
