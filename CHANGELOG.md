@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.5.1 — 2026-12-03
+- Registrada calibração da v0.5.0 informada pelo responsável.
+- Documentado padrão de janela de calibração com seleção de região por arraste, inspirado no projeto de referência.
+- Registradas arquitetura e dependências de referência; alteração documental, sem novo código ou teste independente.
+
 ## 0.5.0 — 2026-12-03
 - Adicionado módulo de reconhecimento visual OpenCV com rejeição de alvos ausentes ou ambíguos.
 - Adicionado teste supervisionado de clique único com referência visual em memória, reutilizável na sessão.
