@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.7.3 — 2026-12-04
+- Incluída pasta imagens/ no GitHub com instruções de preenchimento manual.
+- Ajustado .gitignore para preservar a pasta e excluir os recortes locais.
+- Motor RPA inalterado; teste presencial pendente.
+
 ## 0.7.2 — 2026-12-04
 - Alterado o diretório de referências para imagens/ junto de app.py.
 - Preparada distribuição ZIP com 11 PNGs originais; os binários não foram enviados ao GitHub.
