@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.7
+# ROB-STJSP — v0.8.8
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -57,3 +57,6 @@ Após conferir o exequente, o motor rola para baixo até três capturas consecut
 
 ## Rolagem rápida e CPF/CNPJ (v0.8.7)
 Após o exequente, o motor tenta Tab e Ctrl+End, seguido de rolagem limitada em passos maiores, encerrando a busca assim que a imagem do documento é localizada. O campo CPF/CNPJ deve corresponder a um controle Edit identificado por acessibilidade; o motor verifica foco e valor digitado. Se não houver correspondência única, interrompe. Teste presencial pendente; inclusão e aplicação do valor continuam manuais.
+
+## Inclusão do executado (v0.8.8)
+Após preencher e conferir o CPF/CNPJ, o motor localiza a referência incluir.png, verifica novamente o alvo e envia um único clique físico. Aguarda um segundo e encerra o teste para conferência humana da identidade retornada. A imagem incluir.png passa a ser obrigatória. O envio do clique não comprova a inclusão. Aplicação do valor, salvamento e protocolo permanecem manuais. Teste presencial pendente; dependências inalteradas.
