@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.11 — 2026-12-04
+- Identificada causa da interrupção pelo log: múltiplos alvos compatíveis com aplicar.png.
+- Busca restrita dinamicamente à região lateral direita do campo da CDA já conferido.
+- Mantidos limiar visual, unicidade, conferência de valor e clique único.
+- Imagens e dependências preservadas; hipótese de layout e clique ainda pendentes de teste presencial.
+
 ## 0.8.10 — 2026-12-04
 - Registrada validação do preenchimento da CDA.
 - Corrigida rotina de clique em aplicar.png com identificação do botão por acessibilidade, sem segunda comparação visual sob hover.
