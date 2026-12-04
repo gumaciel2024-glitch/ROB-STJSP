@@ -26,7 +26,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.8")
+    root.title("ROB-STJSP | 0.8.9")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -207,7 +207,7 @@ def main():
         if errors:
             messagebox.showerror("Planilha","Corrija os erros da linha selecionada.")
             return
-        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir")
+        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar")
         missing=[key for key in needed if not path(key).is_file()]
         if missing:
             messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
