@@ -7,6 +7,7 @@ import pyautogui as pg
 import pyperclip
 from pywinauto import Desktop
 from motor import contexto, procurar, rolar_ate_fim
+from reconhecimento import locate_unique
 from planilha import digits, parse_money, validate
 
 def preencher(refs, values, ctx, stop, log):
@@ -277,14 +278,31 @@ def preencher(refs, values, ctx, stop, log):
         wait(.4)
         conferir()
         log("valor: CDA preenchida e conferida")
-        return conferir
-    def aplicar_valor(conferir):
-        # Locate before hovering; use the accessible button to avoid hover
-        # effects invalidating the calibrated image.
+        return conferir, edit
+    def aplicar_valor(conferir, edit):
+        # Search only the row immediately beside the verified global value
+        # field. Identical icons elsewhere must not participate in matching.
         check()
         conferir()
-        point,score=procurar(refs["aplicar"],ctx,stop,scroll=True)
-        log(f"aplicar: imagem localizada ({score:.3f})")
+        anchor=edit.rectangle()
+        width,height=ctx[1]
+        ref=refs["aplicar"]
+        rw,rh=ref.size
+        if not (0<=anchor.left<anchor.right<=width and 0<=anchor.top<anchor.bottom<=height):
+            raise RuntimeError("aplicar: campo da CDA fora da área visível.")
+        left=max(0,anchor.right-rw//2)
+        right=min(width,anchor.right+3*rw)
+        top=max(0,anchor.top-rh//2)
+        bottom=min(height,anchor.bottom+rh//2)
+        if right-left<rw or bottom-top<rh:
+            raise RuntimeError("aplicar: região lateral do campo não está visível.")
+        log("aplicar: busca restrita à direita do campo da CDA")
+        try:
+            local,score=locate_unique(pg.screenshot().crop((left,top,right,bottom)),ref)
+        except ValueError as exc:
+            raise RuntimeError("aplicar: "+str(exc)+" na região do campo da CDA.") from exc
+        point=(left+local[0],top+local[1])
+        log(f"aplicar: imagem localizada na região ({score:.3f})")
         window=Desktop(backend="uia").window(handle=ctx[0])
         found=[]
         for item in window.descendants(control_type="Button"):
@@ -297,13 +315,13 @@ def preencher(refs, values, ctx, stop, log):
             except Exception:
                 continue
         if len(found)!=1:
-            raise RuntimeError("aplicar: botão editável por acessibilidade não identificado de forma única; nenhum clique enviado.")
+            raise RuntimeError("aplicar: botão não identificado de forma única pela acessibilidade; nenhum clique enviado.")
         button=found[0]
         rect=button.rectangle()
         conferir()
         check()
-        if button.rectangle()!=rect or not button.is_enabled():
-            raise RuntimeError("aplicar: botão mudou antes do clique.")
+        if edit.rectangle()!=anchor or button.rectangle()!=rect or not button.is_enabled():
+            raise RuntimeError("aplicar: campo ou botão mudou antes do clique.")
         button.click_input()
         log("aplicar: clique enviado")
         wait(1.0)
@@ -334,7 +352,7 @@ def preencher(refs, values, ctx, stop, log):
     click("incluir")
     wait(1.0)
     log("Inclusão solicitada; iniciando preenchimento da CDA")
-    conferir_valor=valor_field(parse_money(values[5]))
+    conferir_valor,campo_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
-    aplicar_valor(conferir_valor)
+    aplicar_valor(conferir_valor,campo_valor)
     log("Aplicação solicitada. Confira a identidade do executado e o valor aplicado na minuta. Nenhum protocolo enviado.")
