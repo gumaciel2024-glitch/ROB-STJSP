@@ -138,6 +138,52 @@ def preencher(refs, values, ctx, stop, log):
         if digits(actual)!=text:
             raise RuntimeError("processo: valor digitado diverge da planilha.")
         log("processo: número preenchido e conferido")
+    def exequente_field(text):
+        check()
+        log("exequente: procurando campo por imagem")
+        point,score=procurar(refs["exequente"],ctx,stop,scroll=True)
+        log(f"exequente: imagem localizada ({score:.3f})")
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(s):
+            return " ".join("".join(c for c in unicodedata.normalize("NFKD",str(s).casefold()) if not unicodedata.combining(c)).split()).strip(" :*")
+        labels=("nome do autor/exequente da acao","nome do autor/exequente","nome do exequente","nome do exequente da acao","nome do autor da acao")
+        found=[]
+        for item in window.descendants(control_type="Edit"):
+            try:
+                if not item.is_visible() or not item.is_enabled():
+                    continue
+                names=[item.window_text(),item.element_info.name]
+                try:
+                    names.append(item.element_info.element.CurrentHelpText)
+                except Exception:
+                    pass
+                if not any(norm(name) in labels for name in names):
+                    continue
+                rect=item.rectangle()
+                if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                    found.append(item)
+            except Exception:
+                continue
+        if len(found)!=1:
+            raise RuntimeError("exequente: imagem encontrada, mas campo editável não identificado de forma única pela acessibilidade.")
+        check()
+        field=found[0]
+        field.click_input()
+        wait(.4)
+        log("exequente: clique no campo editável enviado")
+        if not field.has_keyboard_focus():
+            raise RuntimeError("exequente: campo não recebeu foco.")
+        check()
+        pg.hotkey("ctrl","a")
+        paste(str(text).strip())
+        wait(.4)
+        try:
+            actual=field.get_value()
+        except Exception:
+            raise RuntimeError("exequente: não foi possível conferir o valor digitado.")
+        if " ".join(str(actual).split())!=" ".join(str(text).split()):
+            raise RuntimeError("exequente: nome digitado diverge da planilha.")
+        log("exequente: nome preenchido e conferido")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -155,7 +201,9 @@ def preencher(refs, values, ctx, stop, log):
     wait(.6)
     process_field(digits(values[1]))
     combo("natureza","Execução fiscal",search=False)
-    field("exequente",values[2])
+    log("Natureza selecionada; iniciando nome do exequente")
+    wait(.6)
+    exequente_field(values[2])
     field("documento",digits(values[4]))
     # Inclusion can trigger a real institutional lookup. Leave that action
     # and amount application to the authorized operator, after checking identity.
