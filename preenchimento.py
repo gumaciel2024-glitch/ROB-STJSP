@@ -2,6 +2,7 @@
 Seletores de lista exigem opção exata identificável por acessibilidade.
 """
 import time
+import unicodedata
 import pyautogui as pg
 import pyperclip
 from pywinauto import Desktop
@@ -45,18 +46,35 @@ def preencher(refs, values, ctx, stop, log):
         check()
         window=Desktop(backend="uia").window(handle=ctx[0])
         def matches(name):
-            a=name.strip().casefold()
-            b=str(text).strip().casefold()
+            def norm(value):
+                return " ".join("".join(c for c in unicodedata.normalize("NFKD", str(value).casefold()) if not unicodedata.combining(c)).split())
+            a=norm(name)
+            b=norm(text)
             return a==b or (allow_code and (a.startswith(b+" -") or a.startswith(b+" –")))
-        for _ in range(10):
+        for _ in range(20):
             check()
             found=[]
+            fallback=[]
             for item in window.descendants():
                 try:
-                    if item.element_info.control_type in ("ListItem","MenuItem","DataItem") and item.is_visible() and item.is_enabled() and matches(item.window_text()):
+                    if not item.is_visible() or not item.is_enabled() or not matches(item.window_text()):
+                        continue
+                    kind=item.element_info.control_type
+                    if kind in ("ListItem","MenuItem","DataItem","Button"):
                         found.append(item)
+                    elif kind in ("Text","Custom"):
+                        # Some autocomplete widgets expose a text child inside an option.
+                        parent=item.parent()
+                        if parent and parent.element_info.control_type in ("ListItem","MenuItem","DataItem","Button") and parent.is_visible() and parent.is_enabled():
+                            fallback.append(parent)
                 except Exception:
                     continue
+            candidates=found+fallback
+            unique={}
+            for item in candidates:
+                info=item.element_info
+                unique[tuple(info.runtime_id or ()) or (str(item.rectangle()),item.window_text())]=item
+            found=list(unique.values())
             if len(found)>1:
                 raise RuntimeError("Opção ambígua: "+str(text))
             if len(found)==1:
@@ -74,12 +92,14 @@ def preencher(refs, values, ctx, stop, log):
         click(key)
         if search:
             paste(text)
+        log(key+": aguardando opção correspondente")
         exact_option(text,allow_code)
         log(key+": opção selecionada")
     click("nova")
     wait(1.2)
     procurar(refs["cadastro"],ctx,stop,scroll=False)
     combo("juiz",values[0])
+    log("Magistrado selecionado; iniciando próximo campo: Vara/Juízo")
     combo("vara","76834",allow_code=True)
     field("processo",digits(values[1]))
     combo("natureza","Execução fiscal",search=False)
