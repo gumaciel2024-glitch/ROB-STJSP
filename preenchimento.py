@@ -247,7 +247,8 @@ def preencher(refs, values, ctx, stop, log):
     log("Exequente conferido; rolando até o final do formulário")
     point,_=rolar_ate_fim(ctx,stop,log,refs["documento"])
     documento_field(digits(values[4]),point)
-    # Inclusion can trigger a real institutional lookup. Leave that action
-    # and amount application to the authorized operator, after checking identity.
-    log("Documento digitado. Confira e inclua o executado manualmente.")
+    log("incluir: procurando botão azul de inclusão")
+    click("incluir")
+    wait(1.0)
+    log("Inclusão solicitada. Confira a identidade do executado na tela antes de prosseguir.")
     log("Valor da CDA para conferência: R$ "+format(parse_money(values[5]),".2f").replace(".",","))
