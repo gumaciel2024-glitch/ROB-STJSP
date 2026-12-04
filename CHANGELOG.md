@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.0 — 2026-12-04
+- Integrado teste de preenchimento de uma linha válida com reconhecimento visual e rolagem.
+- Seleção exata de opções por acessibilidade; digitação de campos por área de transferência.
+- Aceito cabeçalho Processo na coluna B.
+- Adicionadas dependências pyperclip e pywinauto.
+- Sem inclusão automática do executado, aplicação do valor, salvamento ou protocolo; teste presencial pendente.
+
 ## 0.7.3 — 2026-12-04
 - Incluída pasta imagens/ no GitHub com instruções de preenchimento manual.
 - Ajustado .gitignore para preservar a pasta e excluir os recortes locais.
