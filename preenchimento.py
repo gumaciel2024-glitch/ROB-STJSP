@@ -278,6 +278,35 @@ def preencher(refs, values, ctx, stop, log):
         conferir()
         log("valor: CDA preenchida e conferida")
         return conferir
+    def aplicar_valor(conferir):
+        # Locate before hovering; use the accessible button to avoid hover
+        # effects invalidating the calibrated image.
+        check()
+        conferir()
+        point,score=procurar(refs["aplicar"],ctx,stop,scroll=True)
+        log(f"aplicar: imagem localizada ({score:.3f})")
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        found=[]
+        for item in window.descendants(control_type="Button"):
+            try:
+                if not item.is_visible() or not item.is_enabled():
+                    continue
+                rect=item.rectangle()
+                if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                    found.append(item)
+            except Exception:
+                continue
+        if len(found)!=1:
+            raise RuntimeError("aplicar: botão editável por acessibilidade não identificado de forma única; nenhum clique enviado.")
+        button=found[0]
+        rect=button.rectangle()
+        conferir()
+        check()
+        if button.rectangle()!=rect or not button.is_enabled():
+            raise RuntimeError("aplicar: botão mudou antes do clique.")
+        button.click_input()
+        log("aplicar: clique enviado")
+        wait(1.0)
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -307,6 +336,5 @@ def preencher(refs, values, ctx, stop, log):
     log("Inclusão solicitada; iniciando preenchimento da CDA")
     conferir_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
-    click("aplicar",before_click=conferir_valor)
-    wait(1.0)
+    aplicar_valor(conferir_valor)
     log("Aplicação solicitada. Confira a identidade do executado e o valor aplicado na minuta. Nenhum protocolo enviado.")
