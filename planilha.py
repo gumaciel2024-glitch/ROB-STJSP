@@ -30,6 +30,43 @@ def valid_document(s):
                 return False
     return True
 
+def normalize_document(value, number_format=""):
+    """Normalize without guessing missing digits or discarding letters."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        raise ValueError("Documento não informado")
+    if isinstance(value, bool):
+        raise ValueError("Documento com formato inválido")
+    if isinstance(value, (int, float, Decimal)):
+        d = Decimal(str(value))
+        if not d.is_finite() or d < 0 or d != d.to_integral_value() or d >= 10**14:
+            raise ValueError("Documento numérico inválido: informe um inteiro de até 14 dígitos")
+        s = str(int(d))
+        # Only restore leading zeros when the Excel mask explicitly specifies
+        # the full document width. Never infer CPF versus CNPJ by checksum.
+        mask = str(number_format).strip()
+        if mask in ("00000000000", r"000\.000\.000\-00", "000.000.000-00", '000"."000"."000"-"00'):
+            width = 11
+        elif mask in ("00000000000000", r"00\.000\.000\/0000\-00", "00.000.000/0000-00", '00"."000"."000"/"0000"-"00'):
+            width = 14
+        else:
+            width = None
+        if width:
+            if len(s) > width:
+                raise ValueError("Documento incompatível com a máscara do Excel")
+            s = s.zfill(width)
+    elif isinstance(value, str):
+        s = re.sub(r"\s+", "", value)
+        if not re.fullmatch(r"[0-9./-]+", s):
+            raise ValueError("Documento com caracteres inválidos ou formato não suportado")
+        s = re.sub(r"[./-]", "", s)
+    else:
+        raise ValueError("Documento com formato inválido")
+    if len(s) not in (11, 14):
+        raise ValueError(f"Documento com {len(s)} dígitos; confira possíveis zeros à esquerda")
+    if not valid_document(s):
+        raise ValueError(("CPF" if len(s) == 11 else "CNPJ") + " inválido: dígitos verificadores")
+    return s
+
 def parse_money(value):
     if isinstance(value, bool) or value is None:
         raise ValueError()
@@ -56,9 +93,10 @@ def validate(values):
     p = values[1]
     if not isinstance(p, str) or not re.fullmatch(r"(?:\d{20}|\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})", p.strip()):
         errors.append("Processo: informe 20 dígitos como texto")
-    doc = values[4]
-    if not isinstance(doc, str) or not re.fullmatch(r"[\d./-]+", doc.strip()) or not valid_document(digits(doc)):
-        errors.append("CPF/CNPJ numérico inválido; use texto")
+    try:
+        normalize_document(values[4])
+    except ValueError as exc:
+        errors.append(str(exc))
     try:
         parse_money(values[5])
     except (ValueError, InvalidOperation):
@@ -85,7 +123,19 @@ def read_sheet(path):
             cells = list(row[:6])
             values = tuple(c.value for c in cells)
             values += (None,) * (6-len(values))
+            try:
+                doc = normalize_document(values[4], getattr(cells[4], 'number_format', '') if len(cells)>4 else '')
+                values = values[:4] + (doc,) + values[5:]
+                document_error = None
+            except ValueError as exc:
+                document_error = str(exc)
             errors = validate(values)
+            if document_error:
+                try:
+                    normalize_document(values[4])
+                except ValueError as exc:
+                    errors.remove(str(exc))
+                errors.append(document_error)
             if any(c.data_type in ("f", "e") for c in row):
                 errors.append("Fórmula ou erro Excel: use valores fixos")
             if any(c.value is not None for c in row[6:]):
