@@ -1,6 +1,6 @@
-# ROB-STJSP — v0.7.3
+# ROB-STJSP — v0.8.0
 
-Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Não envia dados da planilha ao sistema, não salva minutas nem protocola.
+Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
 ## Instalação
 Extraia o ZIP completo. Execute INSTALAR.bat ou instale manualmente:
@@ -33,3 +33,6 @@ O aplicativo lê e salva referências em imagens/ dentro da pasta do robô. O pa
 
 ## Pasta imagens (v0.7.3)
 O ZIP do GitHub já contém imagens/ com README.md. Extraia os PNGs de cadastro.zip diretamente nessa pasta ou use Importar calibrações ZIP. Preserve os arquivos ao atualizar.
+
+## Teste de preenchimento v0.8.0
+Instale as dependências atualizadas. Carregue a planilha, selecione uma linha válida, abra Minutas Pendentes no Edge, clique em Iniciar teste de preenchimento e volte ao Edge em 5 segundos. O módulo abre + Nova e tenta preencher juiz, vara, processo, natureza, exequente e documento. Seletores exigem opção exata exposta pela acessibilidade do Edge; se não encontrada, interrompe. Inclusão do executado e aplicação de valor permanecem manuais; valor exibido no registro. Sem salvar ou protocolar. Referências existentes preservadas em imagens/. Teste Windows pendente.
