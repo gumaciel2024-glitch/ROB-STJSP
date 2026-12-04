@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.4
+# ROB-STJSP — v0.8.5
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -48,3 +48,6 @@ O responsável validou seleção de magistrado e vara. A etapa do processo combi
 
 ## Correção EditWrapper (v0.8.4)
 Corrigida a chamada inexistente iface_element: usa has_keyboard_focus(), get_value() e element_info.element para HelpText. Mantidas as verificações de foco e valor. Clique no campo processo enviado conforme relato; teste de digitação pendente.
+
+## Exequente (v0.8.5)
+Registrada a validação da versão anterior pelo responsável. O campo de nome do autor/exequente passa a combinar localização visual, identificação de controle Edit por acessibilidade, verificação de foco e conferência do texto inserido com a coluna C. A execução é interrompida se houver ambiguidade ou divergência. Teste presencial pendente; imagens e dependências inalteradas.
