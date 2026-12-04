@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.0
+# ROB-STJSP — v0.8.1
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -14,7 +14,7 @@ Para abrir com dois cliques use INICIAR.bat. Arquivos BAT usam pushd/popd para c
 Primeira aba, primeira linha:
 | Magistrado | Número do processo | Nome do exequente | Nome do executado | Documento do executado | Valor da CDA |
 |---|---|---|---|---|---|
-Processo e documento como texto, CPF/CNPJ numérico válido, valor positivo, sem fórmulas. Validação de processo apenas de formato. Parâmetros: vara 76834, execução fiscal, bloqueio simples sem repetição.
+Processo como texto, CPF/CNPJ numérico válido armazenado como texto ou número, valor positivo, sem fórmulas. Validação de processo apenas de formato. Parâmetros: vara 76834, execução fiscal, bloqueio simples sem repetição.
 
 ## Calibração
 Abra SISBAJUD manualmente no Edge. Na aba Calibrar imagens, capture cada alvo por arraste após 5 segundos. Esc cancela. Confirme que o recorte não contém dados pessoais. Referências PNG salvas em imagens/ (ao lado de app.py), fora do repositório; visualizar, substituir ou excluir pela interface. Não compartilhe capturas com dados reais. Calibre novamente se zoom ou aparência mudar.
@@ -36,3 +36,6 @@ O ZIP do GitHub já contém imagens/ com README.md. Extraia os PNGs de cadastro.
 
 ## Teste de preenchimento v0.8.0
 Instale as dependências atualizadas. Carregue a planilha, selecione uma linha válida, abra Minutas Pendentes no Edge, clique em Iniciar teste de preenchimento e volte ao Edge em 5 segundos. O módulo abre + Nova e tenta preencher juiz, vara, processo, natureza, exequente e documento. Seletores exigem opção exata exposta pela acessibilidade do Edge; se não encontrada, interrompe. Inclusão do executado e aplicação de valor permanecem manuais; valor exibido no registro. Sem salvar ou protocolar. Referências existentes preservadas em imagens/. Teste Windows pendente.
+
+## Validação de documentos (v0.8.1)
+Aceita CPF/CNPJ numéricos em células Excel, texto com ou sem pontuação e espaços. Normaliza para texto somente com dígitos e verifica os dígitos verificadores. Zeros à esquerda são recuperados apenas quando uma máscara explícita de 11 ou 14 posições reconhecida no Excel permite determinar o tamanho; sem máscara, documentos incompletos exigem conferência. Não suporta CNPJ alfanumérico. Mensagens de erro distinguem ausência, formato, comprimento e dígitos verificadores. Nenhuma alteração no motor RPA ou nas imagens.
