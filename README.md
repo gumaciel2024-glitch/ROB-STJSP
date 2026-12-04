@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.9
+# ROB-STJSP — v0.8.10
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -63,3 +63,6 @@ Após preencher e conferir o CPF/CNPJ, o motor localiza a referência incluir.pn
 
 ## Valor da CDA (v0.8.9)
 Registrada a validação da inclusão do executado pelo responsável. O robô localiza valor.png, identifica o campo Edit 'Valor aplicado a todos os réus/executados', verifica foco, cola o valor da coluna F em formato decimal brasileiro e compara o valor lido por Decimal. Localiza aplicar.png e confere novamente o valor antes do clique único. Interrompe em caso de divergência ou ambiguidade. As duas referências passam a ser obrigatórias. A execução termina para conferência humana do executado e do valor efetivamente aplicado na minuta. O clique não comprova a aplicação. Não salva nem protocola. Teste presencial pendente; dependências inalteradas.
+
+## Clique de aplicação (v0.8.10)
+Preenchimento da CDA validado pelo responsável. O clique de aplicação agora combina localização da imagem aplicar.png e identificação de um único controle Button visível e habilitado sob o ponto localizado, evitando nova comparação da imagem após o efeito hover. Confere a CDA novamente antes do clique único; interrompe se o botão não puder ser identificado ou mudar. Não confirma aplicação efetiva, não salva nem protocola. Teste presencial pendente.
