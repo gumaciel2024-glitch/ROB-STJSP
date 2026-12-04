@@ -245,7 +245,7 @@ def main():
         if not path(key).exists():
             messagebox.showinfo("Calibração","Calibre o alvo primeiro.")
             return
-                def action():
+        def action():
             ctx=contexto()
             with Image.open(path(key)) as im:
                 ref=im.copy()
