@@ -13,4 +13,5 @@ calibracoes/
 *.png
 *.tmp
 
-imagens/
+/imagens/*
+!/imagens/README.md
