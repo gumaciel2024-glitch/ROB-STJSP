@@ -19,7 +19,7 @@ def preencher(refs, values, ctx, stop, log):
         if stop.wait(seconds):
             raise RuntimeError("Interrompido.")
         check()
-    def click(key):
+    def click(key, before_click=None):
         check()
         point,score=procurar(refs[key],ctx,stop,scroll=True)
         pg.moveTo(*point,duration=.3)
@@ -27,6 +27,9 @@ def preencher(refs, values, ctx, stop, log):
         again,_=procurar(refs[key],ctx,stop)
         if again!=point or tuple(pg.position())!=point:
             raise RuntimeError("Alvo mudou: "+key)
+        check()
+        if before_click is not None:
+            before_click()
         check()
         pg.click()
         wait(.4)
@@ -224,6 +227,57 @@ def preencher(refs, values, ctx, stop, log):
         if digits(edit.get_value())!=text:
             raise RuntimeError("documento: valor digitado diverge da planilha.")
         log("documento: CPF/CNPJ preenchido e conferido")
+    def valor_field(amount):
+        check()
+        log("valor: procurando campo de valor aplicado a todos os réus/executados")
+        point,score=procurar(refs["valor"],ctx,stop,scroll=True)
+        log(f"valor: imagem localizada ({score:.3f})")
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(s):
+            s="".join(c for c in unicodedata.normalize("NFKD",str(s).casefold()) if not unicodedata.combining(c))
+            return " ".join(s.replace(" /","/").replace("/ ","/").split()).strip(" :*")
+        labels=("valor aplicado a todos os reus/executados","valor aplicado a todos os reus/executados (r$)")
+        found=[]
+        for item in window.descendants(control_type="Edit"):
+            try:
+                if not item.is_visible() or not item.is_enabled():
+                    continue
+                names=[item.window_text(),item.element_info.name]
+                try:
+                    names.append(item.element_info.element.CurrentHelpText)
+                except Exception:
+                    pass
+                if not any(norm(name) in labels for name in names):
+                    continue
+                rect=item.rectangle()
+                if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                    found.append(item)
+            except Exception:
+                continue
+        if len(found)!=1:
+            raise RuntimeError("valor: imagem localizada, mas campo monetário não identificado de forma única.")
+        edit=found[0]
+        def conferir():
+            check()
+            try:
+                actual=parse_money(edit.get_value())
+            except Exception:
+                raise RuntimeError("valor: não foi possível interpretar o valor exibido no campo.")
+            if actual!=amount:
+                raise RuntimeError("valor: valor exibido diverge da CDA; botão não acionado.")
+        check()
+        edit.click_input()
+        wait(.4)
+        log("valor: clique no campo editável enviado")
+        if not edit.has_keyboard_focus():
+            raise RuntimeError("valor: campo não recebeu foco.")
+        check()
+        pg.hotkey("ctrl","a")
+        paste(format(amount,".2f").replace(".",","))
+        wait(.4)
+        conferir()
+        log("valor: CDA preenchida e conferida")
+        return conferir
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -250,5 +304,9 @@ def preencher(refs, values, ctx, stop, log):
     log("incluir: procurando botão azul de inclusão")
     click("incluir")
     wait(1.0)
-    log("Inclusão solicitada. Confira a identidade do executado na tela antes de prosseguir.")
-    log("Valor da CDA para conferência: R$ "+format(parse_money(values[5]),".2f").replace(".",","))
+    log("Inclusão solicitada; iniciando preenchimento da CDA")
+    conferir_valor=valor_field(parse_money(values[5]))
+    log("aplicar: procurando botão azul de aplicação do valor")
+    click("aplicar",before_click=conferir_valor)
+    wait(1.0)
+    log("Aplicação solicitada. Confira a identidade do executado e o valor aplicado na minuta. Nenhum protocolo enviado.")
