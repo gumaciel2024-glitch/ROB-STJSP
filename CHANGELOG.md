@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.5 — 2026-12-04
+- Registrada validação da versão anterior até a chegada ao campo exequente.
+- Adicionada rotina específica de preenchimento do exequente por reconhecimento visual e acessibilidade, com verificação de foco e texto.
+- Preservadas as rotinas anteriores, imagens e dependências.
+- Teste presencial da correção pendente.
+
 ## 0.8.4 — 2026-12-04
 - Registrado clique no campo processo conforme log do responsável.
 - Corrigido AttributeError de EditWrapper usando API documentada do Pywinauto.
