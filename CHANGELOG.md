@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.7 — 2026-12-04
+- Substituída a rolagem lenta por tentativa de fim de página e busca visual em passos maiores, com parada ao localizar CPF/CNPJ.
+- Adicionada identificação do campo editável por acessibilidade, clique, conferência de foco e valor do documento.
+- Preservadas as etapas anteriores, imagens e dependências.
+- Teste presencial pendente; sem inclusão, aplicação do valor, salvamento ou protocolo automáticos.
+
 ## 0.8.6 — 2026-12-04
 - Registrada validação do preenchimento do exequente pelo responsável.
 - Adicionada rolagem descendente até estabilização visual ou limite de 30 movimentos antes da busca do CPF/CNPJ.
