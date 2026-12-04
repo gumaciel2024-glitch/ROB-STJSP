@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.3 — 2026-12-04
+- Registrada validação presencial da seleção de magistrado e vara.
+- Corrigida rotina do número do processo com identificação visual e por acessibilidade, conferência de foco e valor.
+- Adicionados registros diagnósticos para distinguir localização, clique e preenchimento.
+- Imagens e dependências preservadas; teste presencial da correção pendente.
+
 ## 0.8.2 — 2026-12-04
 - Registrada validação presencial da abertura do cadastro e clique no juiz solicitante.
 - Ampliada a identificação de sugestões por acessibilidade e comparação de nomes normalizados.
