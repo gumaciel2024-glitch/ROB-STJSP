@@ -25,7 +25,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.7.2")
+    root.title("ROB-STJSP | 0.7.3")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
