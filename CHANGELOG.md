@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.8.9 — 2026-12-04
+- Registrada validação presencial da inclusão do executado.
+- Adicionado preenchimento da CDA (coluna F), com identificação visual e acessibilidade, foco e conferência monetária por Decimal.
+- Adicionado clique único em aplicar.png após nova conferência do valor.
+- Referências valor.png e aplicar.png obrigatórias.
+- Conferência da identidade e aplicação efetiva permanece manual; sem salvamento ou protocolo.
+- Teste presencial pendente; imagens e dependências preservadas.
+
 ## 0.8.8 — 2026-12-04
 - Registrada validação do preenchimento do CPF/CNPJ pelo responsável.
 - Adicionado clique visual único no botão de inclusão após conferência do documento.
