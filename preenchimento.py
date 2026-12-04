@@ -106,7 +106,7 @@ def preencher(refs, values, ctx, stop, log):
                         continue
                     names=[item.window_text(),item.element_info.name]
                     try:
-                        names.append(item.iface_element.CurrentHelpText)
+                        names.append(item.element_info.element.CurrentHelpText)
                     except Exception:
                         pass
                     if not any(norm(name) in ("numero do processo","numero processo") for name in names):
@@ -125,14 +125,14 @@ def preencher(refs, values, ctx, stop, log):
         wait(.4)
         log("processo: clique no campo editável enviado")
         # Verify keyboard focus before typing or replacing content.
-        if not found[0].iface_element.CurrentHasKeyboardFocus:
+        if not found[0].has_keyboard_focus():
             raise RuntimeError("processo: campo não recebeu foco.")
         check()
         pg.hotkey("ctrl","a")
         paste(text)
         wait(.4)
         try:
-            actual=found[0].iface_value.CurrentValue
+            actual=found[0].get_value()
         except Exception:
             raise RuntimeError("processo: não foi possível conferir o valor digitado.")
         if digits(actual)!=text:
