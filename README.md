@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.1
+# ROB-STJSP — v0.8.2
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -39,3 +39,6 @@ Instale as dependências atualizadas. Carregue a planilha, selecione uma linha v
 
 ## Validação de documentos (v0.8.1)
 Aceita CPF/CNPJ numéricos em células Excel, texto com ou sem pontuação e espaços. Normaliza para texto somente com dígitos e verifica os dígitos verificadores. Zeros à esquerda são recuperados apenas quando uma máscara explícita de 11 ou 14 posições reconhecida no Excel permite determinar o tamanho; sem máscara, documentos incompletos exigem conferência. Não suporta CNPJ alfanumérico. Mensagens de erro distinguem ausência, formato, comprimento e dígitos verificadores. Nenhuma alteração no motor RPA ou nas imagens.
+
+## Seleção de magistrado (v0.8.2)
+A seleção por acessibilidade passa a reconhecer também opções expostas como botão ou texto filho de uma opção, normaliza acentos, caixa e espaços, aguarda mais tentativas e registra a transição para Vara/Juízo. Não seleciona resultados ambíguos. O responsável validou a abertura do cadastro e o clique no campo juiz na versão anterior; a nova seleção ainda exige teste presencial. Imagens e dependências inalteradas.
