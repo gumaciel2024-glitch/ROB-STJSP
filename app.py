@@ -1,165 +1,206 @@
+import os
+from pathlib import Path
+import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from decimal import Decimal, InvalidOperation
-import re
-import unicodedata
-from openpyxl import load_workbook
-from simulador import show_simulation
+from PIL import Image, ImageTk
+import pyautogui as pg
+from planilha import HEADERS, read_sheet
+from calibracao import select_region
+from motor import contexto, procurar, clique_navegacao
 
-HEADERS = ("Magistrado", "Número do processo", "Nome do exequente",
-           "Nome do executado", "Documento do executado", "Valor da CDA")
-
-def normalize(value):
-    return "".join(c for c in unicodedata.normalize("NFKD", str(value or "").strip().lower())
-                   if not unicodedata.combining(c))
-
-def digits(value):
-    return re.sub(r"\D", "", str(value))
-
-def valid_document(s):
-    if len(s) not in (11, 14) or len(set(s)) == 1:
-        return False
-    nums = list(map(int, s))
-    if len(s) == 11:
-        for n in (9, 10):
-            d = (sum(nums[i] * (n + 1 - i) for i in range(n)) * 10) % 11
-            if nums[n] != (0 if d == 10 else d):
-                return False
-    else:
-        for n, weights in ((12, [5,4,3,2,9,8,7,6,5,4,3,2]),
-                           (13, [6,5,4,3,2,9,8,7,6,5,4,3,2])):
-            r = sum(a*b for a,b in zip(nums, weights)) % 11
-            if nums[n] != (0 if r < 2 else 11-r):
-                return False
-    return True
-
-def parse_money(value):
-    if isinstance(value, bool) or value is None:
-        raise ValueError()
-    if isinstance(value, str):
-        s = value.replace("R$", "").replace(" ", "").strip()
-        if "," in s:
-            if not re.fullmatch(r"(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}", s):
-                raise ValueError()
-            s = s.replace(".", "").replace(",", ".")
-        elif not re.fullmatch(r"\d+(?:\.\d{1,2})?", s):
-            raise ValueError()
-    else:
-        s = str(value)
-    d = Decimal(s)
-    if not d.is_finite() or d <= 0 or d != d.quantize(Decimal("0.01")):
-        raise ValueError()
-    return d
-
-def validate(values):
-    errors = []
-    for i in (0, 2, 3):
-        if not isinstance(values[i], str) or not values[i].strip():
-            errors.append(HEADERS[i] + " ausente ou inválido")
-    p = values[1]
-    if not isinstance(p, str) or not re.fullmatch(r"(?:\d{20}|\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})", p.strip()):
-        errors.append("Processo: informe 20 dígitos como texto")
-    doc = values[4]
-    if not isinstance(doc, str) or not re.fullmatch(r"[\d./-]+", doc.strip()) or not valid_document(digits(doc)):
-        errors.append("CPF/CNPJ numérico inválido; use texto")
-    try:
-        parse_money(values[5])
-    except (ValueError, InvalidOperation):
-        errors.append("Valor da CDA inválido")
-    return errors
-
-def read_sheet(path):
-    wb = load_workbook(path, read_only=True, data_only=False)
-    try:
-        ws = wb.worksheets[0]
-        rows = ws.iter_rows(values_only=False)
-        first = next(rows, ())
-        headers = [normalize(c.value) for c in first]
-        while headers and not headers[-1]:
-            headers.pop()
-        if headers != [normalize(h) for h in HEADERS]:
-            raise ValueError("A primeira aba deve conter os seis cabeçalhos na ordem indicada.")
-        result = []
-        for n, row in enumerate(rows, 2):
-            if all(c.value is None for c in row):
-                continue
-            cells = list(row[:6])
-            values = tuple(c.value for c in cells)
-            values += (None,) * (6-len(values))
-            errors = validate(values)
-            if any(c.data_type in ("f", "e") for c in row):
-                errors.append("Fórmula ou erro Excel: use valores fixos")
-            if any(c.value is not None for c in row[6:]):
-                errors.append("Dados em colunas extras")
-            result.append((n, values, errors))
-        return result
-    finally:
-        wb.close()
+TARGETS = (
+ ("nova", "+ Nova"), ("cadastro", "Título do cadastro"),
+ ("juiz", "Juiz solicitante"), ("vara", "Vara/Juízo"),
+ ("processo", "Número do processo"), ("natureza", "Natureza da ação"),
+ ("exequente", "Nome do exequente"), ("documento", "CPF/CNPJ"),
+ ("incluir", "Botão de inclusão"), ("valor", "Valor da CDA"),
+ ("aplicar", "Botão de aplicação do valor"),
+)
+FOLDER = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "ROB-STJSP" / "calibracoes"
 
 def main():
-    root = tk.Tk()
-    root.title("ROB-STJSP | Importador v0.2.0")
+    FOLDER.mkdir(parents=True,exist_ok=True)
+    pg.FAILSAFE=True
+    root=tk.Tk()
+    root.title("ROB-STJSP | 0.7.0")
     root.geometry("1200x650")
-    frame = ttk.Frame(root, padding=18)
-    frame.pack(fill="both", expand=True)
-    ttk.Label(frame, text="ROB-STJSP", font=("Segoe UI", 22, "bold")).pack(anchor="w")
-    ttk.Label(frame, text="Importação local • Protótipo sem conexão com SISBAJUD").pack(anchor="w", pady=(0,12))
-    status = tk.StringVar(value="Nenhuma planilha carregada.")
-    toolbar = ttk.Frame(frame)
-    toolbar.pack(fill="x", pady=8)
-    table_frame = ttk.Frame(frame)
-    table_frame.pack(fill="both", expand=True)
-    columns = ("Linha",) + HEADERS + ("Validação",)
-    tree = ttk.Treeview(table_frame, columns=columns, show="headings")
-    for col in columns:
-        tree.heading(col, text=col)
-        tree.column(col, width=65 if col=="Linha" else 250 if col=="Validação" else 175, stretch=False)
-    tree.tag_configure("error", foreground="#a32121")
-    y = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
-    x = ttk.Scrollbar(table_frame, orient="horizontal", command=tree.xview)
-    tree.configure(yscrollcommand=y.set, xscrollcommand=x.set)
-    tree.grid(row=0,column=0,sticky="nsew")
-    y.grid(row=0,column=1,sticky="ns")
-    x.grid(row=1,column=0,sticky="ew")
-    table_frame.rowconfigure(0,weight=1)
-    table_frame.columnconfigure(0,weight=1)
-    imported = {}
-    def clear():
-        imported.clear()
-        tree.delete(*tree.get_children())
-        status.set("Nenhuma planilha carregada.")
-    def load():
-        path = filedialog.askopenfilename(filetypes=[("Excel", "*.xlsx")])
-        if not path:
+    status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
+    selected=tk.StringVar(value="nova")
+    states={k:tk.StringVar() for k,_ in TARGETS}
+    stop=threading.Event()
+    busy=False
+    pending=None
+    records={}
+    tabs=ttk.Notebook(root)
+    tabs.pack(fill="both",expand=True,padx=12,pady=12)
+    sheet=ttk.Frame(tabs,padding=12)
+    cal=ttk.Frame(tabs,padding=12)
+    test=ttk.Frame(tabs,padding=12)
+    tabs.add(sheet,text="Planilha")
+    tabs.add(cal,text="Calibrar imagens")
+    tabs.add(test,text="Iniciar testes")
+    def path(key):
+        return FOLDER/(key+".png")
+    def refresh():
+        for key,_ in TARGETS:
+            states[key].set("Salvo" if path(key).is_file() else "A calibrar")
+    def restore(msg):
+        nonlocal busy,pending
+        busy=False
+        pending=None
+        root.deiconify()
+        status.set(msg)
+    def delay(action):
+        nonlocal busy,pending
+        if busy:
             return
-        clear()
+        busy=True
+        stop.clear()
+        root.iconify()
+        def call():
+            nonlocal pending
+            pending=None
+            try:
+                action()
+            except Exception as exc:
+                restore("Cancelado: "+str(exc))
+        pending=root.after(5000,call)
+    def cancel():
+        nonlocal pending
+        stop.set()
+        if pending is not None:
+            root.after_cancel(pending)
+            restore("Interrompido.")
+    def capture(key):
+        if busy:
+            return
+        def action():
+            contexto()
+            shot=pg.screenshot()
+            def done(region):
+                try:
+                    if region is None:
+                        restore("Captura cancelada.")
+                        return
+                    root.deiconify()
+                    if not messagebox.askyesno("Salvar referência","Confirma que o recorte contém apenas o elemento genérico, sem nomes, documentos ou dados processuais?"):
+                        restore("Referência descartada.")
+                        return
+                    tmp=path(key).with_suffix(".tmp")
+                    region.save(tmp,format="PNG")
+                    tmp.replace(path(key))
+                    refresh()
+                    restore("Referência salva localmente.")
+                except Exception as exc:
+                    restore("Falha: "+str(exc))
+            select_region(root,shot,done)
+        delay(action)
+    def preview(key):
         try:
-            records = read_sheet(path)
+            with Image.open(path(key)) as im:
+                image=im.copy()
+            win=tk.Toplevel(root)
+            win.title("Referência: "+key)
+            image.thumbnail((1000,500))
+            photo=ImageTk.PhotoImage(image,master=win)
+            label=ttk.Label(win,image=photo)
+            label.image=photo
+            label.pack(padx=12,pady=12)
         except Exception as exc:
-            messagebox.showerror("Falha na importação", str(exc))
+            messagebox.showerror("Referência",str(exc))
+    def delete(key):
+        if not busy and messagebox.askyesno("Excluir","Excluir esta referência local?"):
+            path(key).unlink(missing_ok=True)
+            refresh()
+    columns=("Linha",)+HEADERS+("Validação",)
+    table=ttk.Treeview(sheet,columns=columns,show="headings",selectmode="browse")
+    for col in columns:
+        table.heading(col,text=col)
+        table.column(col,width=65 if col=="Linha" else 210 if col=="Validação" else 160,stretch=False)
+    table.tag_configure("erro",foreground="#a32121")
+    bar=ttk.Frame(sheet)
+    bar.pack(fill="x",pady=6)
+    def load():
+        if busy:
             return
-        for n, values, errors in records:
-            display = ["" if v is None else str(v) for v in values]
-            item = tree.insert("", "end", values=[n, *display, "; ".join(errors) or "Válido"],
-                        tags=("error",) if errors else ())
-            imported[item] = (values, errors)
-        invalid = sum(bool(e) for _,_,e in records)
-        status.set(f"Total: {len(records)} | Válidos: {len(records)-invalid} | Inválidos: {invalid}")
-    def simulate():
-        selection = tree.selection()
-        if len(selection) != 1 or selection[0] not in imported:
-            messagebox.showinfo("Simulação", "Selecione uma única linha da planilha.")
+        filename=filedialog.askopenfilename(filetypes=[("Excel","*.xlsx")])
+        if not filename:
             return
-        values, errors = imported[selection[0]]
-        if errors:
-            messagebox.showwarning("Simulação", "Corrija os erros da linha antes de continuar.")
+        try:
+            rows=read_sheet(filename)
+        except Exception as exc:
+            messagebox.showerror("Importação",str(exc))
             return
-        show_simulation(root, values, parse_money)
-    ttk.Button(toolbar,text="Simular minuta",command=simulate).pack(side="left",padx=8)
-    ttk.Button(toolbar,text="Carregar planilha",command=load).pack(side="left")
-    ttk.Button(toolbar,text="Limpar",command=clear).pack(side="left",padx=8)
-    ttk.Label(frame,textvariable=status).pack(anchor="w",pady=10)
+        table.delete(*table.get_children())
+        records.clear()
+        for n,values,errors in rows:
+            item=table.insert("","end",values=[n,*["" if v is None else str(v) for v in values],"; ".join(errors) or "Válido"],tags=("erro",) if errors else ())
+            records[item]=(n,values,errors)
+        status.set(f"Total: {len(rows)} | Válidos: {sum(not e for _,_,e in rows)}")
+    ttk.Button(bar,text="Carregar planilha",command=load).pack(side="left")
+    ttk.Label(bar,text="Vara 76834 • Execução fiscal • Bloqueio simples").pack(side="left",padx=16)
+    sy=ttk.Scrollbar(sheet,orient="vertical",command=table.yview)
+    sx=ttk.Scrollbar(sheet,orient="horizontal",command=table.xview)
+    table.configure(yscrollcommand=sy.set,xscrollcommand=sx.set)
+    sx.pack(side="bottom",fill="x")
+    sy.pack(side="right",fill="y")
+    table.pack(fill="both",expand=True)
+    ttk.Label(cal,text="Capture somente elementos genéricos. Volte ao Edge em 5 s; arraste e solte. Esc cancela.").grid(row=0,column=0,columnspan=5,sticky="w",pady=8)
+    for i,(key,label) in enumerate(TARGETS,1):
+        ttk.Label(cal,text=label).grid(row=i,column=0,sticky="w",pady=3)
+        ttk.Label(cal,textvariable=states[key],width=15).grid(row=i,column=1)
+        ttk.Button(cal,text="Capturar",command=lambda k=key:capture(k)).grid(row=i,column=2,padx=4)
+        ttk.Button(cal,text="Visualizar",command=lambda k=key:preview(k)).grid(row=i,column=3,padx=4)
+        ttk.Button(cal,text="Excluir",command=lambda k=key:delete(k)).grid(row=i,column=4,padx=4)
+    ttk.Label(cal,text=str(FOLDER),wraplength=900).grid(row=12,column=0,columnspan=5,sticky="w",pady=10)
+    refresh()
+    def run(navigate=False):
+        if busy:
+            return
+        key="nova" if navigate else selected.get()
+        if not path(key).exists():
+            messagebox.showinfo("Calibração","Calibre o alvo primeiro.")
+            return
+        if navigate and not messagebox.askokcancel("Confirmar","Confirma teste autorizado de abertura do cadastro por um único clique em + Nova?"):
+            return
+        def action():
+            ctx=contexto()
+            with Image.open(path(key)) as im:
+                ref=im.copy()
+            # Tk is updated only by the main thread, through periodic polling.
+            result=[]
+            def worker():
+                try:
+                    if navigate:
+                        score=clique_navegacao(ref,ctx,stop)
+                        result.append(f"Clique de navegação enviado ({score:.3f}). Confira o cadastro.")
+                    else:
+                        _,score=procurar(ref,ctx,stop,scroll=True)
+                        result.append(f"Alvo localizado por similaridade ({score:.3f}). Nenhum clique.")
+                except Exception as exc:
+                    result.append("Cancelado: "+str(exc))
+            t=threading.Thread(target=worker,daemon=True)
+            t.start()
+            def poll():
+                if t.is_alive():
+                    root.after(100,poll)
+                else:
+                    restore(result[0] if result else "Teste encerrado.")
+            poll()
+        delay(action)
+    ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
+    ttk.Label(test,text="Login manual no Edge. Localização visual com rolagem limitada. Nenhum dado da planilha é enviado ao sistema.").pack(anchor="w")
+    ttk.Button(test,text="Iniciar teste: + Nova",command=lambda:run(True)).pack(anchor="w",pady=12)
+    ttk.Label(test,text="Localizar outro elemento (sem clicar):").pack(anchor="w")
+    combo=ttk.Combobox(test,values=[k for k,_ in TARGETS],textvariable=selected,state="readonly")
+    combo.pack(anchor="w",pady=5)
+    ttk.Button(test,text="Localizar por similaridade e rolagem",command=run).pack(anchor="w",pady=8)
+    ttk.Button(test,text="Parar",command=cancel).pack(anchor="w",pady=8)
+    ttk.Label(test,text="Interrupção emergencial: canto superior esquerdo do monitor.").pack(anchor="w")
+    ttk.Label(root,textvariable=status,wraplength=1150).pack(anchor="w",padx=15,pady=8)
+    root.protocol("WM_DELETE_WINDOW",lambda:(stop.set(),root.destroy()))
     root.mainloop()
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
