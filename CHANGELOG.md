@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.8 — 2026-12-04
+- Registrada validação do preenchimento do CPF/CNPJ pelo responsável.
+- Adicionado clique visual único no botão de inclusão após conferência do documento.
+- Referência incluir.png obrigatória no teste de preenchimento.
+- Teste encerra para conferência humana do executado; aplicação do valor e protocolo não automatizados.
+- Teste presencial da inclusão pendente; imagens e dependências preservadas.
+
 ## 0.8.7 — 2026-12-04
 - Substituída a rolagem lenta por tentativa de fim de página e busca visual em passos maiores, com parada ao localizar CPF/CNPJ.
 - Adicionada identificação do campo editável por acessibilidade, clique, conferência de foco e valor do documento.
