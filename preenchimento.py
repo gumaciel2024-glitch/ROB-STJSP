@@ -184,6 +184,46 @@ def preencher(refs, values, ctx, stop, log):
         if " ".join(str(actual).split())!=" ".join(str(text).split()):
             raise RuntimeError("exequente: nome digitado diverge da planilha.")
         log("exequente: nome preenchido e conferido")
+    def documento_field(text,point):
+        check()
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(s):
+            s="".join(c for c in unicodedata.normalize("NFKD",str(s).casefold()) if not unicodedata.combining(c))
+            return " ".join(s.split()).strip(" :*")
+        labels=("cpf/cnpj do reu/executado","cpf/cnpj do executado","cpf/cnpj do reu","cpf/cnpj","cpf ou cnpj do reu/executado")
+        found=[]
+        for item in window.descendants(control_type="Edit"):
+            try:
+                if not item.is_visible() or not item.is_enabled():
+                    continue
+                names=[item.window_text(),item.element_info.name]
+                try:
+                    names.append(item.element_info.element.CurrentHelpText)
+                except Exception:
+                    pass
+                if not any(norm(name) in labels for name in names):
+                    continue
+                rect=item.rectangle()
+                if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                    found.append(item)
+            except Exception:
+                continue
+        if len(found)!=1:
+            raise RuntimeError("documento: imagem localizada, mas campo editável correspondente não identificado de forma única.")
+        check()
+        edit=found[0]
+        edit.click_input()
+        wait(.3)
+        log("documento: clique no campo editável enviado")
+        if not edit.has_keyboard_focus():
+            raise RuntimeError("documento: campo não recebeu foco.")
+        check()
+        pg.hotkey("ctrl","a")
+        paste(text)
+        wait(.3)
+        if digits(edit.get_value())!=text:
+            raise RuntimeError("documento: valor digitado diverge da planilha.")
+        log("documento: CPF/CNPJ preenchido e conferido")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -205,9 +245,8 @@ def preencher(refs, values, ctx, stop, log):
     wait(.6)
     exequente_field(values[2])
     log("Exequente conferido; rolando até o final do formulário")
-    rolar_ate_fim(ctx,stop,log)
-    log("documento: procurando CPF/CNPJ por similaridade")
-    field("documento",digits(values[4]))
+    point,_=rolar_ate_fim(ctx,stop,log,refs["documento"])
+    documento_field(digits(values[4]),point)
     # Inclusion can trigger a real institutional lookup. Leave that action
     # and amount application to the authorized operator, after checking identity.
     log("Documento digitado. Confira e inclua o executado manualmente.")
