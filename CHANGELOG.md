@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.7.1 — 2026-12-04
+- Adicionada importação de referências PNG por ZIP, sem sobrescrever imagens existentes.
+- Conferidos os 11 nomes do pacote de calibração fornecido; imagens mantidas fora do repositório público.
+- Identificada referência de cadastro mais larga que a resolução inicialmente informada.
+- Teste presencial da importação pendente; motor de navegação inalterado.
+
 ## 0.7.0 — 2026-12-04
 - Unificada a interface de planilha, calibração e testes.
 - Calibração por arraste validada pelo responsável na versão anterior; referências agora persistem em pasta local fora do Git.
