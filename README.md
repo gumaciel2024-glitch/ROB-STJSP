@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.10
+# ROB-STJSP — v0.8.11
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -66,3 +66,6 @@ Registrada a validação da inclusão do executado pelo responsável. O robô lo
 
 ## Clique de aplicação (v0.8.10)
 Preenchimento da CDA validado pelo responsável. O clique de aplicação agora combina localização da imagem aplicar.png e identificação de um único controle Button visível e habilitado sob o ponto localizado, evitando nova comparação da imagem após o efeito hover. Confere a CDA novamente antes do clique único; interrompe se o botão não puder ser identificado ou mudar. Não confirma aplicação efetiva, não salva nem protocola. Teste presencial pendente.
+
+## Desambiguação do botão aplicar (v0.8.11)
+O log da versão anterior confirmou múltiplos alvos visualmente compatíveis após conferência da CDA. A busca de aplicar.png agora é restrita à região lateral direita do campo monetário previamente identificado, calculada a partir do retângulo de acessibilidade e das dimensões da referência. Mantidos limiar de 0,96, unicidade visual e por acessibilidade, conferência monetária e clique único. Interrompe se a região não estiver visível, não houver alvo único ou a posição mudar. Hipótese de layout lateral direito precisa de teste presencial. Sem salvamento ou protocolo.
