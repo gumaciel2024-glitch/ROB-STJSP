@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.2 — 2026-12-04
+- Registrada validação presencial da abertura do cadastro e clique no juiz solicitante.
+- Ampliada a identificação de sugestões por acessibilidade e comparação de nomes normalizados.
+- Aumentada a espera por opções e registrado avanço para Vara/Juízo após seleção.
+- Imagens e dependências preservadas; teste presencial da seleção pendente.
+
 ## 0.8.1 — 2026-12-04
 - Aceitos CPF/CNPJ em células numéricas inteiras e textos com pontuação ou espaços.
 - Normalização para dígitos e preservação de zeros quando a máscara explícita é reconhecida.
