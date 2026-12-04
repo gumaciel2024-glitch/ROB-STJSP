@@ -42,7 +42,7 @@ if errorlevel 1 goto failed
 ".venv\Scripts\python.exe" -c "import openpyxl, pyautogui, cv2, PIL, numpy, tkinter; print('Bibliotecas verificadas.')"
 if errorlevel 1 goto failed
 echo Instalacao concluida com sucesso.
-echo Para executar: .venv\Scripts\python.exe teste_rpa.py
+echo Para executar: .venv\Scripts\python.exe app.py
 pause
 popd
 exit /b 0
