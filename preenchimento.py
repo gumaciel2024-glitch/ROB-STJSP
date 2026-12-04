@@ -88,6 +88,56 @@ def preencher(refs, values, ctx, stop, log):
         click(key)
         paste(text)
         log(key+": preenchido; conferir na tela")
+    def process_field(text):
+        # Use the calibrated image to locate the field, then independently
+        # verify the accessible edit control rather than matching its hover state.
+        check()
+        log("processo: procurando campo por imagem")
+        point,score=procurar(refs["processo"],ctx,stop,scroll=True)
+        log(f"processo: imagem localizada ({score:.3f})")
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(s):
+            return " ".join("".join(c for c in unicodedata.normalize("NFKD",str(s).casefold()) if not unicodedata.combining(c)).split()).strip(" :*")
+        def candidates():
+            found=[]
+            for item in window.descendants(control_type="Edit"):
+                try:
+                    if not item.is_visible() or not item.is_enabled():
+                        continue
+                    names=[item.window_text(),item.element_info.name]
+                    try:
+                        names.append(item.iface_element.CurrentHelpText)
+                    except Exception:
+                        pass
+                    if not any(norm(name) in ("numero do processo","numero processo") for name in names):
+                        continue
+                    rect=item.rectangle()
+                    if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                        found.append(item)
+                except Exception:
+                    continue
+            return found
+        found=candidates()
+        if len(found)!=1:
+            raise RuntimeError("processo: imagem encontrada, mas campo editável não identificado de forma única pela acessibilidade.")
+        check()
+        found[0].click_input()
+        wait(.4)
+        log("processo: clique no campo editável enviado")
+        # Verify keyboard focus before typing or replacing content.
+        if not found[0].iface_element.CurrentHasKeyboardFocus:
+            raise RuntimeError("processo: campo não recebeu foco.")
+        check()
+        pg.hotkey("ctrl","a")
+        paste(text)
+        wait(.4)
+        try:
+            actual=found[0].iface_value.CurrentValue
+        except Exception:
+            raise RuntimeError("processo: não foi possível conferir o valor digitado.")
+        if digits(actual)!=text:
+            raise RuntimeError("processo: valor digitado diverge da planilha.")
+        log("processo: número preenchido e conferido")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -101,7 +151,9 @@ def preencher(refs, values, ctx, stop, log):
     combo("juiz",values[0])
     log("Magistrado selecionado; iniciando próximo campo: Vara/Juízo")
     combo("vara","76834",allow_code=True)
-    field("processo",digits(values[1]))
+    log("Vara selecionada; iniciando número do processo")
+    wait(.6)
+    process_field(digits(values[1]))
     combo("natureza","Execução fiscal",search=False)
     field("exequente",values[2])
     field("documento",digits(values[4]))
