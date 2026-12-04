@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.3
+# ROB-STJSP — v0.8.4
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
 
@@ -45,3 +45,6 @@ A seleção por acessibilidade passa a reconhecer também opções expostas como
 
 ## Número do processo (v0.8.3)
 O responsável validou seleção de magistrado e vara. A etapa do processo combina reconhecimento visual e identificação de um campo Edit por acessibilidade, exige foco antes da digitação e confere o valor por dígitos após preenchimento. Interrompe se o campo ou seu valor não estiver disponível para conferência. Teste presencial pendente; imagens e dependências inalteradas.
+
+## Correção EditWrapper (v0.8.4)
+Corrigida a chamada inexistente iface_element: usa has_keyboard_focus(), get_value() e element_info.element para HelpText. Mantidas as verificações de foco e valor. Clique no campo processo enviado conforme relato; teste de digitação pendente.
