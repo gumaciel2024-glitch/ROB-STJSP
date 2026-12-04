@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.6 — 2026-12-04
+- Registrada validação do preenchimento do exequente pelo responsável.
+- Adicionada rolagem descendente até estabilização visual ou limite de 30 movimentos antes da busca do CPF/CNPJ.
+- Mantidas verificações de janela ativa e interrupção, busca por similaridade, imagens e dependências.
+- Teste presencial da rolagem pendente; inclusão e aplicação do valor continuam manuais.
+
 ## 0.8.5 — 2026-12-04
 - Registrada validação da versão anterior até a chegada ao campo exequente.
 - Adicionada rotina específica de preenchimento do exequente por reconhecimento visual e acessibilidade, com verificação de foco e texto.
