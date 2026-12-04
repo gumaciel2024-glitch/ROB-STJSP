@@ -45,3 +45,32 @@ def clique_navegacao(image,ctx,stop):
         raise RuntimeError("Alvo mudou.")
     pg.click(clicks=1)
     return score
+
+def rolar_ate_fim(ctx, stop, log):
+    """Rola a página sob o cursor até estabilizar, sem posições fixas."""
+    from PIL import ImageChops
+    def check():
+        if stop.is_set() or contexto()!=ctx:
+            raise RuntimeError("Rolagem interrompida ou janela alterada.")
+    check()
+    # O cursor permanece no campo do exequente, dentro do formulário.
+    anterior=pg.screenshot().convert("RGB")
+    estavel=0
+    mudou=False
+    for _ in range(30):
+        check()
+        pg.scroll(-5)
+        if stop.wait(.65):
+            raise RuntimeError("Rolagem interrompida.")
+        check()
+        atual=pg.screenshot().convert("RGB")
+        if ImageChops.difference(anterior,atual).getbbox() is None:
+            estavel+=1
+        else:
+            mudou=True
+            estavel=0
+        anterior=atual
+        if estavel>=3:
+            log("Rolagem estabilizada." if mudou else "Tela já estável ou rolagem sem efeito; verificando o alvo.")
+            return
+    log("Limite de rolagem atingido; verificando o alvo.")
