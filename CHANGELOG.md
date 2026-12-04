@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.4 — 2026-12-04
+- Registrado clique no campo processo conforme log do responsável.
+- Corrigido AttributeError de EditWrapper usando API documentada do Pywinauto.
+- Preservadas verificações de foco e valor, imagens e dependências.
+- Teste presencial do preenchimento pendente.
+
 ## 0.8.3 — 2026-12-04
 - Registrada validação presencial da seleção de magistrado e vara.
 - Corrigida rotina do número do processo com identificação visual e por acessibilidade, conferência de foco e valor.
