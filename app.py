@@ -1,4 +1,6 @@
 import os
+import zipfile
+import io
 from pathlib import Path
 import threading
 import tkinter as tk
@@ -23,7 +25,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.7.0")
+    root.title("ROB-STJSP | 0.7.1")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -154,6 +156,44 @@ def main():
         ttk.Button(cal,text="Visualizar",command=lambda k=key:preview(k)).grid(row=i,column=3,padx=4)
         ttk.Button(cal,text="Excluir",command=lambda k=key:delete(k)).grid(row=i,column=4,padx=4)
     ttk.Label(cal,text=str(FOLDER),wraplength=900).grid(row=12,column=0,columnspan=5,sticky="w",pady=10)
+    def import_refs():
+        if busy:
+            return
+        filename=filedialog.askopenfilename(filetypes=[("Calibrações ZIP","*.zip")])
+        if not filename:
+            return
+        try:
+            allowed={key+".png" for key,_ in TARGETS}
+            images={}
+            with zipfile.ZipFile(filename) as archive:
+                for entry in archive.infolist():
+                    if entry.filename not in allowed or entry.filename in images or entry.file_size>5_000_000:
+                        raise ValueError("ZIP contém arquivo inesperado, duplicado ou muito grande.")
+                    data=archive.read(entry)
+                    with Image.open(io.BytesIO(data)) as image:
+                        if image.format!="PNG" or max(image.size)>4096 or min(image.size)<8:
+                            raise ValueError("Imagem inválida: "+entry.filename)
+                        image.verify()
+                    images[entry.filename]=data
+            if not images:
+                raise ValueError("Nenhuma referência encontrada.")
+            if not messagebox.askyesno("Importar referências","Confirme que os recortes não contêm dados pessoais. Importar apenas imagens ainda não existentes?"):
+                return
+            count=0
+            for name,data in images.items():
+                dest=FOLDER/name
+                try:
+                    with dest.open("xb") as stream:
+                        stream.write(data)
+                    count+=1
+                except FileExistsError:
+                    continue
+            refresh()
+            status.set(f"Importadas: {count}; preservadas: {len(images)-count}.")
+        except Exception as exc:
+            refresh()
+            messagebox.showerror("Importação",str(exc))
+    ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=13,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
     def run(navigate=False):
         if busy:
