@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.10 — 2026-12-04
+- Registrada validação do preenchimento da CDA.
+- Corrigida rotina de clique em aplicar.png com identificação do botão por acessibilidade, sem segunda comparação visual sob hover.
+- Mantida conferência do valor antes do clique único.
+- Imagens e dependências preservadas; teste presencial pendente, sem salvamento ou protocolo.
+
 ## 0.8.9 — 2026-12-04
 - Registrada validação presencial da inclusão do executado.
 - Adicionado preenchimento da CDA (coluna F), com identificação visual e acessibilidade, foco e conferência monetária por Decimal.
