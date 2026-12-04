@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.7.2
+# ROB-STJSP — v0.7.3
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Não envia dados da planilha ao sistema, não salva minutas nem protocola.
 
@@ -30,3 +30,6 @@ Na aba Calibrar imagens, clique em Importar calibrações ZIP e selecione o cada
 
 ## Distribuição 0.7.2
 O aplicativo lê e salva referências em imagens/ dentro da pasta do robô. O pacote ZIP completo distribuído separadamente inclui os 11 PNGs originais fornecidos. O ZIP automático do GitHub não inclui os PNGs; para ele, copie a pasta imagens/ do pacote completo ou importe cadastro.zip. Preserve a pasta ao atualizar. Não publique recortes com dados reais.
+
+## Pasta imagens (v0.7.3)
+O ZIP do GitHub já contém imagens/ com README.md. Extraia os PNGs de cadastro.zip diretamente nessa pasta ou use Importar calibrações ZIP. Preserve os arquivos ao atualizar.
