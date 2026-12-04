@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.7.1
+# ROB-STJSP — v0.7.2
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Não envia dados da planilha ao sistema, não salva minutas nem protocola.
 
@@ -17,7 +17,7 @@ Primeira aba, primeira linha:
 Processo e documento como texto, CPF/CNPJ numérico válido, valor positivo, sem fórmulas. Validação de processo apenas de formato. Parâmetros: vara 76834, execução fiscal, bloqueio simples sem repetição.
 
 ## Calibração
-Abra SISBAJUD manualmente no Edge. Na aba Calibrar imagens, capture cada alvo por arraste após 5 segundos. Esc cancela. Confirme que o recorte não contém dados pessoais. Referências PNG salvas em %LOCALAPPDATA%/ROB-STJSP/calibracoes, fora do repositório; visualizar, substituir ou excluir pela interface. Não compartilhe capturas com dados reais. Calibre novamente se zoom ou aparência mudar.
+Abra SISBAJUD manualmente no Edge. Na aba Calibrar imagens, capture cada alvo por arraste após 5 segundos. Esc cancela. Confirme que o recorte não contém dados pessoais. Referências PNG salvas em imagens/ (ao lado de app.py), fora do repositório; visualizar, substituir ou excluir pela interface. Não compartilhe capturas com dados reais. Calibre novamente se zoom ou aparência mudar.
 
 ## Testes
 Na aba Iniciar testes, escolha abertura por + Nova (um clique supervisionado) ou localização de um alvo sem clicar. Para localização com rolagem, mantenha o mouse sobre a área rolável do formulário durante a contagem. Busca OpenCV com similaridade 0,96, rejeição de ambiguidade e rolagem limitada para baixo e para cima; sem coordenadas fixas. Não há verificação semântica do botão. Confira abertura manualmente. Interrupção emergencial: canto superior esquerdo. Teste Windows pendente. O botão Parar funciona quando o painel está acessível.
@@ -27,3 +27,6 @@ app.py interface única; planilha.py leitura/validação; calibracao.py seletor;
 
 ## Importar calibrações (v0.7.1)
 Na aba Calibrar imagens, clique em Importar calibrações ZIP e selecione o cadastro.zip fornecido pelo responsável. O ZIP deve conter PNGs com os nomes dos alvos, na raiz. Imagens existentes são preservadas; somente referências ausentes são copiadas para a pasta local. As referências fornecidas não foram publicadas no GitHub. A calibração cadastro.png recebida tem 1886 pixels de largura e não caberá em uma captura de 1366 pixels; recalibre esse alvo se necessário. Teste presencial pendente.
+
+## Distribuição 0.7.2
+O aplicativo lê e salva referências em imagens/ dentro da pasta do robô. O pacote ZIP completo distribuído separadamente inclui os 11 PNGs originais fornecidos. O ZIP automático do GitHub não inclui os PNGs; para ele, copie a pasta imagens/ do pacote completo ou importe cadastro.zip. Preserve a pasta ao atualizar. Não publique recortes com dados reais.
