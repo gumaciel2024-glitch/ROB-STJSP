@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.1 — 2026-12-04
+- Aceitos CPF/CNPJ em células numéricas inteiras e textos com pontuação ou espaços.
+- Normalização para dígitos e preservação de zeros quando a máscara explícita é reconhecida.
+- Mensagens de validação específicas; documentos incompletos sem máscara não são presumidos.
+- Motor RPA e imagens inalterados.
+
 ## 0.8.0 — 2026-12-04
 - Integrado teste de preenchimento de uma linha válida com reconhecimento visual e rolagem.
 - Seleção exata de opções por acessibilidade; digitação de campos por área de transferência.
