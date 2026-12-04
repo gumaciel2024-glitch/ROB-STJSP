@@ -19,13 +19,13 @@ TARGETS = (
  ("incluir", "Botão de inclusão"), ("valor", "Valor da CDA"),
  ("aplicar", "Botão de aplicação do valor"),
 )
-FOLDER = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "ROB-STJSP" / "calibracoes"
+FOLDER = Path(__file__).resolve().parent / "imagens"
 
 def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.7.1")
+    root.title("ROB-STJSP | 0.7.2")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
