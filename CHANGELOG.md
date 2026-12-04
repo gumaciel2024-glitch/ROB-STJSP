@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.7.2 — 2026-12-04
+- Alterado o diretório de referências para imagens/ junto de app.py.
+- Preparada distribuição ZIP com 11 PNGs originais; os binários não foram enviados ao GitHub.
+- Motor RPA inalterado; teste Windows pendente.
+
 ## 0.7.1 — 2026-12-04
 - Adicionada importação de referências PNG por ZIP, sem sobrescrever imagens existentes.
 - Conferidos os 11 nomes do pacote de calibração fornecido; imagens mantidas fora do repositório público.
