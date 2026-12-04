@@ -46,31 +46,31 @@ def clique_navegacao(image,ctx,stop):
     pg.click(clicks=1)
     return score
 
-def rolar_ate_fim(ctx, stop, log):
-    """Rola a página sob o cursor até estabilizar, sem posições fixas."""
-    from PIL import ImageChops
+def rolar_ate_fim(ctx, stop, log, image):
+    """Busca descendente rápida, com tentativa de fim de página pelo teclado."""
     def check():
         if stop.is_set() or contexto()!=ctx:
             raise RuntimeError("Rolagem interrompida ou janela alterada.")
-    check()
-    # O cursor permanece no campo do exequente, dentro do formulário.
-    anterior=pg.screenshot().convert("RGB")
-    estavel=0
-    mudou=False
-    for _ in range(30):
-        check()
-        pg.scroll(-5)
-        if stop.wait(.65):
+    def pause(seconds):
+        if stop.wait(seconds):
             raise RuntimeError("Rolagem interrompida.")
         check()
-        atual=pg.screenshot().convert("RGB")
-        if ImageChops.difference(anterior,atual).getbbox() is None:
-            estavel+=1
-        else:
-            mudou=True
-            estavel=0
-        anterior=atual
-        if estavel>=3:
-            log("Rolagem estabilizada." if mudou else "Tela já estável ou rolagem sem efeito; verificando o alvo.")
-            return
-    log("Limite de rolagem atingido; verificando o alvo.")
+    check()
+    # Tab sai do campo de texto sem alterar seu conteúdo.
+    pg.press("tab")
+    pause(.15)
+    pg.hotkey("ctrl","end")
+    pause(.35)
+    for delta in [0]+[-12]*6+[5]*8:
+        check()
+        if delta:
+            pg.scroll(delta)
+            pause(.2)
+        try:
+            point,score=locate_unique(pg.screenshot(),image)
+            log(f"documento: imagem localizada após rolagem ({score:.3f})")
+            return point,score
+        except ValueError as exc:
+            if not str(exc).startswith("Alvo não localizado"):
+                raise
+    raise RuntimeError("documento: alvo não encontrado após rolagem rápida.")
