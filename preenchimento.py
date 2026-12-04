@@ -6,7 +6,7 @@ import unicodedata
 import pyautogui as pg
 import pyperclip
 from pywinauto import Desktop
-from motor import contexto, procurar
+from motor import contexto, procurar, rolar_ate_fim
 from planilha import digits, parse_money, validate
 
 def preencher(refs, values, ctx, stop, log):
@@ -204,6 +204,9 @@ def preencher(refs, values, ctx, stop, log):
     log("Natureza selecionada; iniciando nome do exequente")
     wait(.6)
     exequente_field(values[2])
+    log("Exequente conferido; rolando até o final do formulário")
+    rolar_ate_fim(ctx,stop,log)
+    log("documento: procurando CPF/CNPJ por similaridade")
     field("documento",digits(values[4]))
     # Inclusion can trigger a real institutional lookup. Leave that action
     # and amount application to the authorized operator, after checking identity.
