@@ -10,6 +10,7 @@ import pyautogui as pg
 from planilha import HEADERS, read_sheet
 from calibracao import select_region
 from motor import contexto, procurar, clique_navegacao
+from preenchimento import preencher
 
 TARGETS = (
  ("nova", "+ Nova"), ("cadastro", "Título do cadastro"),
@@ -25,7 +26,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.7.3")
+    root.title("ROB-STJSP | 0.8.0")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -195,6 +196,48 @@ def main():
             messagebox.showerror("Importação",str(exc))
     ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=13,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
+    def run_fill():
+        if busy:
+            return
+        choice=table.selection()
+        if not choice or choice[0] not in records:
+            messagebox.showinfo("Planilha","Selecione uma linha válida na aba Planilha.")
+            return
+        n,values,errors=records[choice[0]]
+        if errors:
+            messagebox.showerror("Planilha","Corrija os erros da linha selecionada.")
+            return
+        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento")
+        missing=[key for key in needed if not path(key).is_file()]
+        if missing:
+            messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
+            return
+        def action():
+            ctx=contexto()
+            refs={}
+            for key in needed:
+                with Image.open(path(key)) as im:
+                    refs[key]=im.copy()
+            logs=[]
+            def worker():
+                try:
+                    preencher(refs,values,ctx,stop,logs.append)
+                    logs.append("Fim do teste. Nenhuma minuta salva ou protocolada.")
+                except Exception as exc:
+                    logs.append("Interrompido: "+str(exc))
+            t=threading.Thread(target=worker,daemon=True)
+            t.start()
+            def poll():
+                if t.is_alive():
+                    root.after(100,poll)
+                else:
+                    restore("Teste da linha "+str(n)+" encerrado. Consulte o registro abaixo.")
+                    output.configure(state="normal")
+                    output.delete("1.0","end")
+                    output.insert("end","\n".join(logs))
+                    output.configure(state="disabled")
+            poll()
+        delay(action)
     def run(navigate=False):
         if busy:
             return
@@ -202,9 +245,7 @@ def main():
         if not path(key).exists():
             messagebox.showinfo("Calibração","Calibre o alvo primeiro.")
             return
-        if navigate and not messagebox.askokcancel("Confirmar","Confirma teste autorizado de abertura do cadastro por um único clique em + Nova?"):
-            return
-        def action():
+                def action():
             ctx=contexto()
             with Image.open(path(key)) as im:
                 ref=im.copy()
@@ -230,8 +271,11 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Localização visual com rolagem limitada. Nenhum dado da planilha é enviado ao sistema.").pack(anchor="w")
-    ttk.Button(test,text="Iniciar teste: + Nova",command=lambda:run(True)).pack(anchor="w",pady=12)
+    ttk.Label(test,text="Login manual no Edge. Teste de uma linha válida, sem salvar ou protocolar.").pack(anchor="w")
+    ttk.Button(test,text="Iniciar teste de preenchimento (linha selecionada)",command=run_fill).pack(anchor="w",pady=8)
+    ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
+    output=tk.Text(test,height=8,wrap="word",state="disabled")
+    output.pack(fill="x",pady=8)
     ttk.Label(test,text="Localizar outro elemento (sem clicar):").pack(anchor="w")
     combo=ttk.Combobox(test,values=[k for k,_ in TARGETS],textvariable=selected,state="readonly")
     combo.pack(anchor="w",pady=5)
