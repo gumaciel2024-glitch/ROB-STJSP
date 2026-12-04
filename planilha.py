@@ -72,6 +72,8 @@ def read_sheet(path):
         rows = ws.iter_rows(values_only=False)
         first = next(rows, ())
         headers = [normalize(c.value) for c in first]
+        if len(headers)>1 and headers[1] in ("processo", "nº do processo", "numero processo"):
+            headers[1] = normalize(HEADERS[1])
         while headers and not headers[-1]:
             headers.pop()
         if headers != [normalize(h) for h in HEADERS]:
