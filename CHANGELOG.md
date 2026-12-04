@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.7.0 — 2026-12-04
+- Unificada a interface de planilha, calibração e testes.
+- Calibração por arraste validada pelo responsável na versão anterior; referências agora persistem em pasta local fora do Git.
+- Adicionadas visualização, exclusão e substituição de referências.
+- Busca por similaridade com rolagem limitada, sem coordenadas fixas; clique + Nova supervisionado.
+- Removidos oito arquivos de protótipos substituídos; histórico Git preservado.
+- Sem envio de dados da planilha, preenchimento, salvamento ou protocolo. Teste presencial pendente.
+
 ## 0.6.0 — 2026-12-03
 - Criado seletor de imagem por arraste e painel central com 11 alvos.
 - Adicionados comandos de captura, validação, clique individual supervisionado e interrupção.
