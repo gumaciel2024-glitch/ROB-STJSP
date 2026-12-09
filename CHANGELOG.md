@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.29 — 2026-12-09
+- Preservadas etapas validadas até a abertura da certidão.
+- Refinado reconhecimento do título e ativação do documento antes de Ctrl+S.
+- Admitida nova janela Edge e ajustada identificação do diálogo pelo processo do PDF.
+- Uma repetição de Ctrl+S se a janela original do PDF permanecer ativa.
+- Mantido destino local e verificação do arquivo. Teste presencial pendente.
+
 ## 0.8.28 — 2026-12-09
 - Abertura da certidão validada pelo operador.
 - Acrescentado reconhecimento visual do cabeçalho genérico do PDF.
