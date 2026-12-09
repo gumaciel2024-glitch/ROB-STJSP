@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.30 — 2026-12-09
+- Reconhecimento do cabeçalho e envio de Ctrl+S confirmados no registro do operador.
+- Busca ampliada para diálogos associados ao PDF, inclusive fora do primeiro plano, com validação dos controles de salvamento.
+- Alternativa pelo botão Salvar do visualizador quando identificado unicamente.
+- Preservados destino local, nome CNJ, proteção contra sobrescrita e etapas anteriores. Teste presencial pendente; downloads diretos não são movidos automaticamente.
+
 ## 0.8.29 — 2026-12-09
 - Preservadas etapas validadas até a abertura da certidão.
 - Refinado reconhecimento do título e ativação do documento antes de Ctrl+S.
