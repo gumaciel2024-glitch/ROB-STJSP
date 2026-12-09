@@ -8,6 +8,7 @@ import pyperclip
 from pywinauto import Desktop
 from motor import contexto, procurar, rolar_ate_fim
 from reconhecimento import locate_unique
+from certidao import tratar_sem_relacionamento
 from planilha import digits, parse_money, validate
 
 def preencher(refs, values, ctx, stop, log):
@@ -439,5 +440,8 @@ def preencher(refs, values, ctx, stop, log):
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
     tratar_aviso("Ordem transformada em solidária.", "aviso ordem solidária")
+    if tratar_sem_relacionamento(values,ctx,stop,log,wait):
+        return "certidao"
     log("Aplicação solicitada; iniciando retorno ao topo para salvar.")
     salvar_minuta()
+    return "minuta"
