@@ -1,4 +1,4 @@
-"""Preenchimento de uma minuta e salvamento opcional, sem protocolar.
+"""Preenchimento e salvamento de uma minuta, sem protocolar.
 Seletores de lista exigem opção exata identificável por acessibilidade.
 """
 import time
@@ -10,7 +10,7 @@ from motor import contexto, procurar, rolar_ate_fim
 from reconhecimento import locate_unique
 from planilha import digits, parse_money, validate
 
-def preencher(refs, values, ctx, stop, log, salvar=False):
+def preencher(refs, values, ctx, stop, log):
     if validate(values):
         raise ValueError("Registro inválido.")
     def check():
@@ -329,8 +329,11 @@ def preencher(refs, values, ctx, stop, log, salvar=False):
         check()
         log("salvar: retornando ao topo da página")
         pg.hotkey("ctrl","home")
-        wait(.4)
-        for delta in [0]+[12]*10:
+        wait(.5)
+        check()
+        pg.scroll(25)
+        wait(.35)
+        for delta in [0]+[20]*12:
             check()
             if delta:
                 pg.scroll(delta)
@@ -394,6 +397,5 @@ def preencher(refs, values, ctx, stop, log, salvar=False):
     conferir_valor,campo_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
-    log("Aplicação solicitada. Confira a identidade do executado e o valor aplicado na minuta. Nenhum protocolo enviado.")
-    if salvar:
-        salvar_minuta()
+    log("Aplicação solicitada; iniciando retorno ao topo para salvar.")
+    salvar_minuta()
