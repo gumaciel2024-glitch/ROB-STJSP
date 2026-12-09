@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.33 — 2026-12-09
+- Corrigida detecção da janela nativa Salvar como, sem exigir o campo Nome na primeira identificação.
+- Ampliada identificação do campo Nome, com alternativa Alt+N e conferência de foco.
+- Substituído nome temporário pelo caminho absoluto da pasta Sem relacionamento do próprio robô e número CNJ.pdf, por colagem e conferência.
+- Preservados clique no disquete, prevenção de sobrescrita e verificação do PDF; teste presencial pendente.
+
 ## 0.8.32 — 2026-12-09
 - Substituído Ctrl+S pelo clique direto no ícone de disquete do visualizador PDF.
 - Incorporada referência genérica fornecida pelo operador, com busca visual em múltiplas escalas e confirmação de posição.
