@@ -1,4 +1,4 @@
-"""Preenchimento de uma minuta, sem salvar ou protocolar.
+"""Preenchimento de uma minuta e salvamento opcional, sem protocolar.
 Seletores de lista exigem opção exata identificável por acessibilidade.
 """
 import time
@@ -10,7 +10,7 @@ from motor import contexto, procurar, rolar_ate_fim
 from reconhecimento import locate_unique
 from planilha import digits, parse_money, validate
 
-def preencher(refs, values, ctx, stop, log):
+def preencher(refs, values, ctx, stop, log, salvar=False):
     if validate(values):
         raise ValueError("Registro inválido.")
     def check():
@@ -325,6 +325,45 @@ def preencher(refs, values, ctx, stop, log):
         button.click_input()
         log("aplicar: clique enviado")
         wait(1.0)
+    def salvar_minuta():
+        check()
+        log("salvar: retornando ao topo da página")
+        pg.hotkey("ctrl","home")
+        wait(.4)
+        for delta in [0]+[12]*10:
+            check()
+            if delta:
+                pg.scroll(delta)
+                wait(.25)
+            try:
+                point,score=procurar(refs["salvar"],ctx,stop)
+                break
+            except ValueError as exc:
+                if not (str(exc).startswith("Alvo não localizado") or str(exc).startswith("Alvo não encontrado")):
+                    raise
+        else:
+            raise RuntimeError("salvar: botão não localizado após rolagem.")
+        log(f"salvar: imagem localizada ({score:.3f})")
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        found=[]
+        for item in window.descendants(control_type="Button"):
+            try:
+                if not item.is_visible() or not item.is_enabled():
+                    continue
+                if item.window_text().strip().casefold()!="salvar":
+                    continue
+                rect=item.rectangle()
+                if rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom:
+                    found.append(item)
+            except Exception:
+                continue
+        if len(found)!=1:
+            raise RuntimeError("salvar: botão Salvar não identificado de forma única.")
+        check()
+        found[0].click_input()
+        log("salvar: clique enviado uma única vez")
+        wait(1.0)
+        log("Salvamento solicitado. Confira o resultado no SISBAJUD; nenhum protocolo enviado.")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -356,3 +395,5 @@ def preencher(refs, values, ctx, stop, log):
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
     log("Aplicação solicitada. Confira a identidade do executado e o valor aplicado na minuta. Nenhum protocolo enviado.")
+    if salvar:
+        salvar_minuta()
