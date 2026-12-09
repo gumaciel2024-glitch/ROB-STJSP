@@ -262,23 +262,33 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         u.GetWindowThreadProcessId(hwnd,ctypes.byref(value))
         return value.value
     browser_pid=pid(ctx[0])
+    u.GetWindowTextW.argtypes=[wintypes.HWND,wintypes.LPWSTR,ctypes.c_int]
+    def window_title(hwnd):
+        buf=ctypes.create_unicode_buffer(1024)
+        u.GetWindowTextW(hwnd,buf,len(buf))
+        return buf.value.casefold()
     def active_window():
         hwnd=u.GetForegroundWindow()
-        if not hwnd or not browser_pid or pid(hwnd)!=browser_pid:
+        if not hwnd or (pid(hwnd)!=browser_pid and "edge" not in window_title(hwnd)):
             return None,None
         return hwnd,desktop.window(handle=hwnd).wrapper_object()
     # Reference contains only the generic document heading, no case data.
     heading=cv2.imdecode(np.frombuffer(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAdIAAAAWAQAAAABcFSCNAAACAklEQVR42sWUz2pTQRjFfzM3NBcMvcGFuKjNLLqWriSFix2koI+RR6i4uYvQTEkX2RnfwEdw4UYQGTFoKBR9A6exC5e3oeANTO64yE1Ni6ss9NvMv+/MzHfOmRGBdeOjZP34gw3x+th1zr2qeqII5nr6J2r6t/QZBD3nAmZAMJkwKZ8JSZ544erFp3Ozj6/bzCX3w5bwLZMSyESJq7stsrprmSy4lpUMrOQb0Cvygor1r3TTkaUAAuAACxg/mVJ0z/OBZZIjwz180n9JavnxnqxfULrkKH335g6RBTJzmOQ9tl1JGrmz4y8vOhu9R44zg0QtC+/UFLWqriehgQWg5sGAAKQtacPmWAugjUQscih9hYtjIDbFkh+9wuwQLuChhiHIEmIMCIctYa4IFo8b7jF/BkABJ0BMqW9rpOGyuRhUDZdDsXGl9LUslIBnNN+5hbUUKAi+1DlEjhrsBHG05aK3y6zHQBfMTetJCTQ0oF4vTdasW1QnYkFjSBclG/YjcvCVYCAJGmlv7GfilfuTr64YUHAKHILELcQvZ7+8w1e2/DClufCE7zuGEBRAuxhTTtvj74pijBQTLUUOI82DAwbzGKmQo6d3n6v5AZIBm5ccM0ECfs+QqNmrCXLPIDEGMhCGZkxUvQtOaloTA5GDzrLEbbVL3NhVxqJ2Ef/93/i32N/6NcTmBFbFjgAAAABJRU5ErkJggg=="),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
     def heading_visible():
+        if heading is None:
+            return None
         shot=np.asarray(pg.screenshot().convert("L"))
         shot=cv2.threshold(shot,150,255,cv2.THRESH_BINARY)[1]
-        for scale in (.7,.8,.9,1,1.1,1.2,1.3,1.5):
-            ref=cv2.resize(heading,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST)
+        for scale in np.arange(.65,1.56,.025):
+            ref=cv2.resize(heading,None,fx=scale,fy=scale,interpolation=cv2.INTER_LINEAR)
+            ref=cv2.threshold(ref,150,255,cv2.THRESH_BINARY)[1]
             if ref.shape[0]>shot.shape[0] or ref.shape[1]>shot.shape[1]:
                 continue
-            if cv2.minMaxLoc(cv2.matchTemplate(shot,ref,cv2.TM_CCOEFF_NORMED))[1]>=.80:
-                return True
-        return False
+            _,score,_,point=cv2.minMaxLoc(cv2.matchTemplate(shot,ref,cv2.TM_CCOEFF_NORMED))
+            if score>=.80:
+                return (point[0]+ref.shape[1]//2,point[1]+ref.shape[0]//2)
+        return None
+    heading_point=None
     for _ in range(50):
         if stop.wait(.3):
             raise RuntimeError("certidão: interrompida.")
@@ -286,10 +296,11 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if active is None:
             continue
         title=active.window_text().casefold()
-        if "edge" in title and ".pdf" in title:
-            break
-        if heading_visible() and u.GetForegroundWindow()==pdf_hwnd:
+        heading_point=heading_visible()
+        if heading_point is not None and u.GetForegroundWindow()==pdf_hwnd:
             log("certidão: título do documento reconhecido visualmente.")
+            break
+        if "edge" in title and ".pdf" in title:
             break
         # Edge PDF toolbar is exposed as a distinct accessible control.
         if "edge" in title:
@@ -303,15 +314,23 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     if stop.is_set() or u.GetForegroundWindow()!=pdf_hwnd:
         raise RuntimeError("certidão: foco do PDF alterado.")
     log("certidão: visualizador PDF confirmado.")
+    if heading_point is not None:
+        pg.click(*heading_point)
+        if stop.wait(.15) or u.GetForegroundWindow()!=pdf_hwnd:
+            raise RuntimeError("certidão: foco alterado ao ativar o documento.")
     pg.hotkey("ctrl","s")
     log("certidão: Ctrl+S enviado.")
-    for _ in range(75):
+    pdf_pid=pid(pdf_hwnd)
+    for attempt in range(75):
         if stop.wait(.2):
             raise RuntimeError("certidão: interrompida.")
         dialog_hwnd=u.GetForegroundWindow()
         if not dialog_hwnd:
             continue
-        if pid(dialog_hwnd)!=browser_pid and u.GetAncestor(dialog_hwnd,3)!=u.GetAncestor(pdf_hwnd,3):
+        if attempt==20 and dialog_hwnd==pdf_hwnd:
+            pg.hotkey("ctrl","s")
+            log("certidão: Ctrl+S repetido uma vez; aguardando diálogo.")
+        if pid(dialog_hwnd)!=pdf_pid and u.GetAncestor(dialog_hwnd,3)!=u.GetAncestor(pdf_hwnd,3):
             continue
         dialog=desktop.window(handle=dialog_hwnd).wrapper_object()
         if norm(dialog.window_text()) in ("salvar como","save as"):
