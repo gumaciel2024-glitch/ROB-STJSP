@@ -19,7 +19,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     desktop=Desktop(backend="uia")
     window=desktop.window(handle=ctx[0])
     expected=digits(values[4])
-    name=norm(values[3])
+    # The unique CPF/CNPJ identifies the row; display names may differ from Excel.
     def locate():
         # Chromium can expose HTML rows as Custom/Group or flatten them;
         # use visible header positions and the document's own row instead.
@@ -46,7 +46,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             return list(result.values())
         headers={}
         for label in ("relacionamentos","atingidas","acoes"):
-            candidates=unique([e for e in entries if e[1] in ("HeaderItem","Text","Custom") and norm(e[2])==label])
+            candidates=unique([e for e in entries if e[1] in ("HeaderItem","Text","Custom","DataItem","Group") and norm(e[2])==label])
             if not candidates:
                 return None,"cabeçalho ausente: "+label
             # HeaderItem may wrap the corresponding Text; prefer its text.
@@ -59,7 +59,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if not hx[0]<hx[1]<hx[2]:
             return None,"ordem das colunas não reconhecida"
         header_bottom=max(rect.bottom for rect in headers.values())
-        documents=unique([e for e in entries if e[1] in ("Text","DataItem","Custom","Group") and digits(e[2])==expected and center(e[3])[1]>header_bottom and center(e[3])[0]<hx[0]])
+        documents=unique([e for e in entries if e[1] in ("Text","DataItem","Custom","Group") and (digits(e[2])==expected or any(digits(t)==expected for t in e[2].splitlines())) and center(e[3])[1]>header_bottom and center(e[3])[0]<hx[0]])
         # Prefer the document text over an enclosing accessible cell.
         texts=[e for e in documents if e[1]=="Text"]
         documents=texts or documents
@@ -70,9 +70,6 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         # Document is commonly the second text line in the identification
         # cell; allow the name and indicators slightly above its baseline.
         tolerance=max(18,min(40,2*(doc.bottom-doc.top)))
-        names=[e for e in entries if e[1] in ("Text","DataItem","Custom") and norm(e[2])==name and center(e[3])[0]<hx[0] and abs(center(e[3])[1]-dy)<=tolerance]
-        if not names:
-            return None,"nome da linha não reconhecido"
         def column_entries(column,kinds,pattern=None):
             x=center(headers[column])[0]
             gap=min(abs(hx[1]-hx[0]),abs(hx[2]-hx[1]))
@@ -88,7 +85,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             counts.append(int(candidates[0][2]))
         if tuple(counts)!=(0,0):
             return (tuple(counts),None),""
-        candidates=column_entries("acoes",("Button",))
+        log(f"grade: Relacionamentos={counts[0]}; Atingidas={counts[1]}; procurando menu.")
+        candidates=column_entries("acoes",("Button","Hyperlink"))
         if len(candidates)!=1:
             return None,"menu de ações da linha não identificado unicamente"
         return (tuple(counts),candidates[0][0]),""
@@ -133,6 +131,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     if not actions.is_enabled():
         raise RuntimeError("certidão: menu de ações indisponível.")
     actions.click_input()
+    log("certidão: clique nos três pontos enviado.")
     wait(.4)
     label="gerar certidao de impossibilidade de protocolo"
     options=[]
