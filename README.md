@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.20
+# ROB-STJSP — v0.8.21
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -96,3 +96,6 @@ A leitura de Relacionamentos e Atingidas passa a usar as posições dos cabeçal
 
 ## Visibilidade da grade (v0.8.20)
 A gravação do teste mostrou os cabeçalhos visíveis, mas a linha abaixo do limite da janela. A busca agora realiza até seis leituras, com rolagem descendente complementar entre as tentativas em vez de apenas aguardar. A janela de registro passa a mostrar automaticamente as últimas mensagens. Mantidos os critérios 0/0 para certidão, outros valores para minuta e interrupção se leitura inconclusiva. Teste presencial pendente.
+
+## Geração e salvamento da certidão (v0.8.21)
+O menu de geração é consultado em até 12 tentativas, utilizando o nome completo acessível ou HelpText, inclusive quando o texto visual está truncado. O diálogo Salvar como aceita os rótulos Nome, Nome do arquivo, Name e File name. O caminho completo do PDF em Sem relacionamento/ é preenchido e conferido antes do clique em Salvar. Preservados os critérios 0/0, a prevenção de sobrescrita e a verificação da assinatura inicial PDF. Não há protocolo automatizado. Teste presencial pendente; imagens e dependências inalteradas.
