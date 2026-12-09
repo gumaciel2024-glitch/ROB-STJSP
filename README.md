@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.15
+# ROB-STJSP — v0.8.16
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -81,3 +81,6 @@ Após o clique de inclusão, o motor monitora por dez tentativas a mensagem espe
 
 ## Tratamento de avisos (v0.8.15)
 Após incluir o executado, fecha o aviso específico de situação cadastral irregular/inativa quando apresentado e retoma o fluxo normal sem a checagem adicional da grade da versão 0.8.14. Após aplicar a CDA, fecha o aviso específico 'Ordem transformada em solidária.' quando apresentado e segue para o retorno ao topo e salvamento. Os avisos são identificados por texto exato e o OK pelo mesmo contêiner, com espera pelo fechamento; ausência de aviso não impede a execução. Mantidas validações anteriores de campos, reconhecimento visual, interrupção em ambiguidades e ausência de protocolo. Não contorna rejeições do sistema. Teste presencial pendente; imagens e dependências inalteradas.
+
+## Certidão de impossibilidade de protocolo (v0.8.16)
+Após aplicar a CDA e tratar o aviso de ordem solidária, o motor rola para baixo e identifica, por acessibilidade, a linha do executado pelo nome e documento e os indicadores Relacionamentos e Atingidas pelas respectivas colunas. Se ambos forem 0, abre o menu Ações, seleciona Gerar certidão de impossibilidade de protocolo, identifica o visualizador PDF no Edge e envia Ctrl+S. Salva em Sem relacionamento/ junto de app.py, com número CNJ formatado e extensão .pdf; a pasta é criada automaticamente. Não sobrescreve arquivos existentes. Confere presença e assinatura inicial PDF. Nesse caso não salva a minuta nem protocola; nos demais, mantém o salvamento normal. Se a grade, menu, visualizador ou diálogo não puderem ser identificados com segurança, interrompe. A estrutura de acessibilidade e a abertura do PDF ainda exigem teste presencial. Não são necessárias novas imagens ou dependências. Certidões excluídas do Git.
