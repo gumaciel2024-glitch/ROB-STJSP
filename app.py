@@ -22,12 +22,62 @@ TARGETS = (
 )
 FOLDER = Path(__file__).resolve().parent / "imagens"
 
+# Identidade visual própria: carvão, grafite e amarelo.
+BG="#101010"
+PANEL="#1C1C1C"
+FG="#F4F4F4"
+MUTED="#B3B3B3"
+ACCENT="#FFC400"
+LINE="#333333"
+
+def aplicar_tema(root):
+    root.configure(bg=BG)
+    root.option_add("*Font", ("Segoe UI",10))
+    style=ttk.Style(root)
+    style.theme_use("clam")
+    style.configure(".",background=BG,foreground=FG,font=("Segoe UI",10))
+    style.configure("TFrame",background=BG)
+    style.configure("Panel.TFrame",background=PANEL)
+    style.configure("TLabel",background=BG,foreground=FG)
+    style.configure("Muted.TLabel",foreground=MUTED)
+    style.configure("Title.TLabel",font=("Segoe UI",22,"bold"),foreground=FG)
+    style.configure("Accent.TLabel",foreground=ACCENT,font=("Segoe UI",10,"bold"))
+    style.configure("Panel.TLabel",background=PANEL,foreground=FG)
+    style.configure("Metric.TLabel",background=PANEL,foreground=ACCENT,font=("Segoe UI",20,"bold"))
+    style.configure("TNotebook",background=BG,borderwidth=0,tabmargins=(0,0,0,8))
+    style.configure("TNotebook.Tab",background=PANEL,foreground=MUTED,padding=(22,12),borderwidth=0)
+    style.map("TNotebook.Tab",background=[("selected",ACCENT),("active",LINE)],foreground=[("selected",BG)])
+    style.configure("TButton",background=PANEL,foreground=FG,bordercolor=LINE,lightcolor=PANEL,darkcolor=PANEL,padding=(12,7),relief="flat")
+    style.map("TButton",background=[("active",LINE),("pressed",LINE)])
+    style.configure("Primary.TButton",background=ACCENT,foreground=BG,font=("Segoe UI",10,"bold"),padding=(18,10))
+    style.map("Primary.TButton",background=[("active","#FFD54F"),("pressed","#E5AD00")],foreground=[("active",BG)])
+    style.configure("Compact.TButton",padding=(10,3))
+    style.configure("Stop.TButton",foreground="#FF9292",background=PANEL)
+    style.configure("Treeview",background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=30,borderwidth=0)
+    style.configure("Treeview.Heading",background="#292929",foreground=ACCENT,font=("Segoe UI",10,"bold"),padding=(5,8))
+    style.map("Treeview",background=[("selected",ACCENT)],foreground=[("selected",BG)])
+    style.configure("TCombobox",fieldbackground=PANEL,background=LINE,foreground=FG,arrowcolor=ACCENT,padding=5)
+    style.map("TCombobox",fieldbackground=[("readonly",PANEL)],foreground=[("readonly",FG)],selectbackground=[("readonly",PANEL)],selectforeground=[("readonly",FG)])
+    style.configure("TScrollbar",background=LINE,troughcolor=BG,arrowcolor=MUTED,bordercolor=BG)
+    root.option_add("*TCombobox*Listbox.background",PANEL)
+    root.option_add("*TCombobox*Listbox.foreground",FG)
+    root.option_add("*TCombobox*Listbox.selectBackground",ACCENT)
+    root.option_add("*TCombobox*Listbox.selectForeground",BG)
+
 def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.21")
-    root.geometry("1200x650")
+    root.title("ROB-STJSP | 0.8.22")
+    root.geometry("1200x690")
+    root.minsize(950,580)
+    aplicar_tema(root)
+    header=ttk.Frame(root,padding=(22,12))
+    header.pack(fill="x")
+    ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
+    ttk.Label(header,text="  /  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
+    ttk.Label(header,text="v0.8.22  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    tk.Frame(root,bg=ACCENT,height=2).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
     states={k:tk.StringVar() for k,_ in TARGETS}
@@ -36,7 +86,7 @@ def main():
     pending=None
     records={}
     tabs=ttk.Notebook(root)
-    tabs.pack(fill="both",expand=True,padx=12,pady=12)
+    tabs.pack(fill="both",expand=True,padx=22,pady=12)
     sheet=ttk.Frame(tabs,padding=12)
     cal=ttk.Frame(tabs,padding=12)
     test=ttk.Frame(tabs,padding=12)
@@ -121,9 +171,18 @@ def main():
     for col in columns:
         table.heading(col,text=col)
         table.column(col,width=65 if col=="Linha" else 210 if col=="Validação" else 160,stretch=False)
-    table.tag_configure("erro",foreground="#a32121")
+    table.tag_configure("erro",foreground="#FF9292")
     bar=ttk.Frame(sheet)
     bar.pack(fill="x",pady=6)
+    # The table must be packed after the toolbar and metrics.
+    metrics=ttk.Frame(sheet)
+    metrics.pack(fill="x",pady=(6,12))
+    totals=[tk.StringVar(value="0") for _ in range(3)]
+    for i,label in enumerate(("REGISTROS","VÁLIDOS","COM PENDÊNCIAS")):
+        tile=ttk.Frame(metrics,style="Panel.TFrame",padding=(16,8))
+        tile.pack(side="left",fill="x",expand=True,padx=(0,8))
+        ttk.Label(tile,text=label,style="Panel.TLabel").pack(anchor="w")
+        ttk.Label(tile,textvariable=totals[i],style="Metric.TLabel").pack(anchor="w")
     def load():
         if busy:
             return
@@ -140,8 +199,11 @@ def main():
         for n,values,errors in rows:
             item=table.insert("","end",values=[n,*["" if v is None else str(v) for v in values],"; ".join(errors) or "Válido"],tags=("erro",) if errors else ())
             records[item]=(n,values,errors)
-        status.set(f"Total: {len(rows)} | Válidos: {sum(not e for _,_,e in rows)}")
-    ttk.Button(bar,text="Carregar planilha",command=load).pack(side="left")
+        valid=sum(not e for _,_,e in rows)
+        for var,value in zip(totals,(len(rows),valid,len(rows)-valid)):
+            var.set(str(value))
+        status.set(f"Total: {len(rows)} | Válidos: {valid}")
+    ttk.Button(bar,text="Carregar planilha",style="Primary.TButton",command=load).pack(side="left")
     ttk.Label(bar,text="Vara 76834 • Execução fiscal • Bloqueio simples").pack(side="left",padx=16)
     sy=ttk.Scrollbar(sheet,orient="vertical",command=table.yview)
     sx=ttk.Scrollbar(sheet,orient="horizontal",command=table.xview)
@@ -149,13 +211,13 @@ def main():
     sx.pack(side="bottom",fill="x")
     sy.pack(side="right",fill="y")
     table.pack(fill="both",expand=True)
-    ttk.Label(cal,text="Capture somente elementos genéricos. Volte ao Edge em 5 s; arraste e solte. Esc cancela.").grid(row=0,column=0,columnspan=5,sticky="w",pady=8)
+    ttk.Label(cal,text="Capture somente elementos genéricos. Volte ao Edge em 5 s; arraste e solte. Esc cancela.",style="Muted.TLabel").grid(row=0,column=0,columnspan=5,sticky="w",pady=8)
     for i,(key,label) in enumerate(TARGETS,1):
-        ttk.Label(cal,text=label).grid(row=i,column=0,sticky="w",pady=3)
+        ttk.Label(cal,text=label).grid(row=i,column=0,sticky="w",pady=1)
         ttk.Label(cal,textvariable=states[key],width=15).grid(row=i,column=1)
-        ttk.Button(cal,text="Capturar",command=lambda k=key:capture(k)).grid(row=i,column=2,padx=4)
-        ttk.Button(cal,text="Visualizar",command=lambda k=key:preview(k)).grid(row=i,column=3,padx=4)
-        ttk.Button(cal,text="Excluir",command=lambda k=key:delete(k)).grid(row=i,column=4,padx=4)
+        ttk.Button(cal,text="Capturar",style="Compact.TButton",command=lambda k=key:capture(k)).grid(row=i,column=2,padx=4)
+        ttk.Button(cal,text="Visualizar",style="Compact.TButton",command=lambda k=key:preview(k)).grid(row=i,column=3,padx=4)
+        ttk.Button(cal,text="Excluir",style="Compact.TButton",command=lambda k=key:delete(k)).grid(row=i,column=4,padx=4)
     ttk.Label(cal,text=str(FOLDER),wraplength=900).grid(row=len(TARGETS)+1,column=0,columnspan=5,sticky="w",pady=10)
     def import_refs():
         if busy:
@@ -194,7 +256,7 @@ def main():
         except Exception as exc:
             refresh()
             messagebox.showerror("Importação",str(exc))
-    ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=len(TARGETS)+2,column=0,columnspan=3,sticky="w",pady=4)
+    ttk.Button(cal,text="Importar calibrações ZIP",style="Primary.TButton",command=import_refs).grid(row=len(TARGETS)+2,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
     def run_fill():
         if busy:
@@ -273,17 +335,18 @@ def main():
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
     ttk.Label(test,text="Login manual no Edge. Preenchimento e salvamento automático de uma linha válida, sem protocolo.").pack(anchor="w")
-    ttk.Button(test,text="Iniciar teste: preencher e salvar minuta",command=run_fill).pack(anchor="w",pady=8)
+    ttk.Button(test,text="Iniciar teste: preencher e salvar minuta",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=8)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
-    output=tk.Text(test,height=8,wrap="word",state="disabled")
+    ttk.Label(test,text="REGISTRO DE EXECUÇÃO",style="Accent.TLabel").pack(anchor="w",pady=(8,4))
+    output=tk.Text(test,height=8,wrap="word",state="disabled",bg=PANEL,fg=FG,insertbackground=ACCENT,selectbackground=ACCENT,selectforeground=BG,relief="flat",padx=12,pady=8,font=("Consolas",10))
     output.pack(fill="x",pady=8)
     ttk.Label(test,text="Localizar outro elemento (sem clicar):").pack(anchor="w")
     combo=ttk.Combobox(test,values=[k for k,_ in TARGETS],textvariable=selected,state="readonly")
     combo.pack(anchor="w",pady=5)
     ttk.Button(test,text="Localizar por similaridade e rolagem",command=run).pack(anchor="w",pady=8)
-    ttk.Button(test,text="Parar",command=cancel).pack(anchor="w",pady=8)
+    ttk.Button(test,text="Parar",style="Stop.TButton",command=cancel).pack(anchor="w",pady=8)
     ttk.Label(test,text="Interrupção emergencial: canto superior esquerdo do monitor.").pack(anchor="w")
-    ttk.Label(root,textvariable=status,wraplength=1150).pack(anchor="w",padx=15,pady=8)
+    ttk.Label(root,textvariable=status,wraplength=1150,style="Muted.TLabel").pack(anchor="w",padx=15,pady=8)
     root.protocol("WM_DELETE_WINDOW",lambda:(stop.set(),root.destroy()))
     root.mainloop()
 
