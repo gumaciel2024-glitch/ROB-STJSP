@@ -21,77 +21,101 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     expected=digits(values[4])
     name=norm(values[3])
     def locate():
-        headers={}
+        # Chromium can expose HTML rows as Custom/Group or flatten them;
+        # use visible header positions and the document's own row instead.
+        width,height=ctx[1]
+        entries=[]
         for item in window.descendants():
-            try:
-                if item.element_info.control_type not in ("HeaderItem","Text") or not item.is_visible():
-                    continue
-                label=norm(item.window_text())
-                if label in ("relacionamentos","atingidas","acoes"):
-                    rect=item.rectangle()
-                    headers.setdefault(label,set()).add((rect.left,rect.right))
-            except Exception:
-                continue
-        if any(len(headers.get(k,set()))!=1 for k in ("relacionamentos","atingidas","acoes")):
-            return None
-        bands={k:sum(next(iter(v)))/2 for k,v in headers.items()}
-        rows=[]
-        for item in window.descendants(control_type="DataItem"):
             try:
                 if not item.is_visible():
                     continue
-                texts=[t.window_text() for t in item.descendants(control_type="Text") if t.is_visible()]
-                texts.append(item.window_text())
-                if not any(digits(t)==expected for t in texts) or not any(norm(t)==name for t in texts):
+                rect=item.rectangle()
+                if not (0<=rect.left<rect.right<=width and 0<=rect.top<rect.bottom<=height):
                     continue
-                rows.append(item)
+                entries.append((item,item.element_info.control_type,item.window_text().strip(),rect))
             except Exception:
                 continue
-        if len(rows)!=1:
-            return None
-        row=rows[0]
-        buttons=[b for b in row.descendants(control_type="Button") if b.is_visible()]
-        def nearest(column):
-            x=bands[column]
-            ordered=sorted(buttons,key=lambda b:abs((b.rectangle().left+b.rectangle().right)/2-x))
-            if not ordered:
-                return None
-            first=ordered[0]
-            distance=abs((first.rectangle().left+first.rectangle().right)/2-x)
-            if distance>80 or (len(ordered)>1 and abs((ordered[1].rectangle().left+ordered[1].rectangle().right)/2-x)==distance):
-                return None
-            return first
-        rel,ati,actions=[nearest(k) for k in ("relacionamentos","atingidas","acoes")]
-        if rel is None or ati is None or actions is None:
-            return None
-        if len({tuple(b.element_info.runtime_id or ()) for b in (rel,ati,actions)})!=3:
-            return None
-        counts=[b.window_text().strip() for b in (rel,ati)]
-        if not all(re.fullmatch(r"[0-9]+",v) for v in counts):
-            return None
-        return tuple(map(int,counts)),actions
+        def center(rect):
+            return ((rect.left+rect.right)/2,(rect.top+rect.bottom)/2)
+        def unique(items):
+            result={}
+            for item,kind,label,rect in items:
+                key=(rect.left,rect.top,rect.right,rect.bottom,norm(label))
+                if key not in result or kind=="Button":
+                    result[key]=(item,kind,label,rect)
+            return list(result.values())
+        headers={}
+        for label in ("relacionamentos","atingidas","acoes"):
+            candidates=unique([e for e in entries if e[1] in ("HeaderItem","Text","Custom") and norm(e[2])==label])
+            if not candidates:
+                return None,"cabeçalho ausente: "+label
+            # HeaderItem may wrap the corresponding Text; prefer its text.
+            texts=[e for e in candidates if e[1]=="Text"]
+            candidates=texts or candidates
+            if len(candidates)!=1:
+                return None,"cabeçalho ambíguo: "+label
+            headers[label]=candidates[0][3]
+        hx=[center(headers[k])[0] for k in ("relacionamentos","atingidas","acoes")]
+        if not hx[0]<hx[1]<hx[2]:
+            return None,"ordem das colunas não reconhecida"
+        header_bottom=max(rect.bottom for rect in headers.values())
+        documents=unique([e for e in entries if e[1] in ("Text","DataItem","Custom","Group") and digits(e[2])==expected and center(e[3])[1]>header_bottom and center(e[3])[0]<hx[0]])
+        # Prefer the document text over an enclosing accessible cell.
+        texts=[e for e in documents if e[1]=="Text"]
+        documents=texts or documents
+        if len(documents)!=1:
+            return None,"documento da linha não identificado unicamente"
+        doc=documents[0][3]
+        dy=center(doc)[1]
+        # Document is commonly the second text line in the identification
+        # cell; allow the name and indicators slightly above its baseline.
+        tolerance=max(18,min(40,2*(doc.bottom-doc.top)))
+        names=[e for e in entries if e[1] in ("Text","DataItem","Custom") and norm(e[2])==name and center(e[3])[0]<hx[0] and abs(center(e[3])[1]-dy)<=tolerance]
+        if not names:
+            return None,"nome da linha não reconhecido"
+        def column_entries(column,kinds,pattern=None):
+            x=center(headers[column])[0]
+            gap=min(abs(hx[1]-hx[0]),abs(hx[2]-hx[1]))
+            distance=max(20,min(95,gap*.43))
+            return unique([e for e in entries if e[1] in kinds and abs(center(e[3])[0]-x)<=distance and abs(center(e[3])[1]-dy)<=tolerance and center(e[3])[1]>header_bottom and (pattern is None or re.fullmatch(pattern,e[2]))])
+        counts=[]
+        for column in ("relacionamentos","atingidas"):
+            candidates=column_entries(column,("Button","Text","Custom","DataItem"),r"[0-9]+")
+            buttons=[e for e in candidates if e[1]=="Button"]
+            candidates=buttons or candidates
+            if len(candidates)!=1:
+                return None,"indicador não identificado unicamente: "+column
+            counts.append(int(candidates[0][2]))
+        if tuple(counts)!=(0,0):
+            return (tuple(counts),None),""
+        candidates=column_entries("acoes",("Button",))
+        if len(candidates)!=1:
+            return None,"menu de ações da linha não identificado unicamente"
+        return (tuple(counts),candidates[0][0]),""
     log("certidão: procurando indicadores na grade do executado")
     check()
     pg.hotkey("ctrl","end", _pause=False)
     check()
     pg.scroll(-150, _pause=False)
-    wait(.10)
+    wait(.30)
     # Complete the initial descent before querying the accessibility tree.
     # Avoid repeated full-tree scans interleaved with small scroll steps.
-    for step in range(3):
+    for step in range(4):
         check()
-        result=locate()
+        result,reason=locate()
         if result is not None:
             break
-        if step<2:
-            pg.scroll(-100, _pause=False)
-            wait(.10)
+        log(f"grade: tentativa {step+1}: {reason}")
+        if step<3:
+            wait(.35)
     else:
-        raise RuntimeError("certidão: grade ou indicadores não identificados com segurança.")
+        raise RuntimeError("certidão: leitura inconclusiva; "+reason+". Nenhuma rotina de salvamento acionada.")
     counts,actions=result
     log(f"grade: Relacionamentos={counts[0]}; Atingidas={counts[1]}")
     if counts!=(0,0):
+        log("grade: indicadores diferentes de 0/0; seguindo para salvar minuta.")
         return False
+    log("grade: indicadores 0/0; iniciando rotina de certidão.")
     folder=Path(__file__).resolve().parent/"Sem relacionamento"
     folder.mkdir(exist_ok=True)
     process=digits(values[1])
