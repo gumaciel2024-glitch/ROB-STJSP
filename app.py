@@ -18,7 +18,7 @@ TARGETS = (
  ("processo", "Número do processo"), ("natureza", "Natureza da ação"),
  ("exequente", "Nome do exequente"), ("documento", "CPF/CNPJ"),
  ("incluir", "Botão de inclusão"), ("valor", "Valor da CDA"),
- ("aplicar", "Botão de aplicação do valor"),
+ ("aplicar", "Botão de aplicação do valor"), ("salvar", "Botão Salvar"),
 )
 FOLDER = Path(__file__).resolve().parent / "imagens"
 
@@ -26,7 +26,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.11")
+    root.title("ROB-STJSP | 0.8.12")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -156,7 +156,7 @@ def main():
         ttk.Button(cal,text="Capturar",command=lambda k=key:capture(k)).grid(row=i,column=2,padx=4)
         ttk.Button(cal,text="Visualizar",command=lambda k=key:preview(k)).grid(row=i,column=3,padx=4)
         ttk.Button(cal,text="Excluir",command=lambda k=key:delete(k)).grid(row=i,column=4,padx=4)
-    ttk.Label(cal,text=str(FOLDER),wraplength=900).grid(row=12,column=0,columnspan=5,sticky="w",pady=10)
+    ttk.Label(cal,text=str(FOLDER),wraplength=900).grid(row=len(TARGETS)+1,column=0,columnspan=5,sticky="w",pady=10)
     def import_refs():
         if busy:
             return
@@ -194,9 +194,9 @@ def main():
         except Exception as exc:
             refresh()
             messagebox.showerror("Importação",str(exc))
-    ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=13,column=0,columnspan=3,sticky="w",pady=4)
+    ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=len(TARGETS)+2,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
-    def run_fill():
+    def run_fill(salvar=False):
         if busy:
             return
         choice=table.selection()
@@ -208,6 +208,8 @@ def main():
             messagebox.showerror("Planilha","Corrija os erros da linha selecionada.")
             return
         needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar")
+        if salvar:
+            needed+=("salvar",)
         missing=[key for key in needed if not path(key).is_file()]
         if missing:
             messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
@@ -221,8 +223,8 @@ def main():
             logs=[]
             def worker():
                 try:
-                    preencher(refs,values,ctx,stop,logs.append)
-                    logs.append("Fim do teste. Nenhuma minuta salva ou protocolada.")
+                    preencher(refs,values,ctx,stop,logs.append,salvar=salvar)
+                    logs.append("Fim da execução. Nenhum protocolo enviado." if salvar else "Fim do teste. Nenhuma minuta salva ou protocolada.")
                 except Exception as exc:
                     logs.append("Interrompido: "+str(exc))
             t=threading.Thread(target=worker,daemon=True)
@@ -271,8 +273,9 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Teste de uma linha válida, sem salvar ou protocolar.").pack(anchor="w")
+    ttk.Label(test,text="Login manual no Edge. Preenchimento de uma linha válida; salvamento opcional, sem protocolo.").pack(anchor="w")
     ttk.Button(test,text="Iniciar teste de preenchimento (linha selecionada)",command=run_fill).pack(anchor="w",pady=8)
+    ttk.Button(test,text="Preencher e salvar minuta (linha selecionada)",command=lambda:run_fill(True)).pack(anchor="w",pady=4)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
     output=tk.Text(test,height=8,wrap="word",state="disabled")
     output.pack(fill="x",pady=8)
