@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.20 — 2026-12-09
+- Corrigida descida incompleta da grade observada na gravação do teste.
+- Adicionadas rolagens complementares entre tentativas de leitura e ampliado limite para seis tentativas.
+- Registro de execução passa a exibir as últimas mensagens automaticamente.
+- Preservados os dois fluxos e a interrupção quando a leitura não é conclusiva; teste presencial pendente.
+
 ## 0.8.19 — 2026-12-09
 - Corrigida leitura da grade após rolagem usando posição dos cabeçalhos e identificação da linha, sem depender exclusivamente de DataItem.
 - Indicadores 0/0 encaminham para certidão; qualquer valor não zero encaminha para salvamento da minuta.
