@@ -325,9 +325,8 @@ def preencher(refs, values, ctx, stop, log):
         button.click_input()
         log("aplicar: clique enviado")
         wait(1.0)
-    def tratar_aviso_documento():
-        # Only dismiss the precise informational message, never other alerts.
-        phrase="o cpf/cnpj informado não está com situação cadastral regular/ativo na receita federal."
+    def tratar_aviso(phrase, etapa):
+        # Close only the exact notification and its own OK button.
         window=Desktop(backend="uia").window(handle=ctx[0])
         def norm(s):
             return " ".join(str(s).casefold().split()).rstrip(".")
@@ -339,10 +338,9 @@ def preencher(refs, values, ctx, stop, log):
             check()
             matches=alert()
             if len(matches)>1:
-                raise RuntimeError("aviso: mensagem ambígua; nenhum clique enviado.")
+                raise RuntimeError(etapa+": mensagem ambígua; nenhum clique enviado.")
             if matches:
-                log("aviso: situação cadastral irregular/inativa na Receita Federal.")
-                # Require the OK button within the same notification container.
+                log(etapa+": aviso identificado: "+phrase)
                 parent=matches[0].parent()
                 buttons=[]
                 for _ in range(3):
@@ -354,32 +352,19 @@ def preencher(refs, values, ctx, stop, log):
                         break
                     parent=parent.parent()
                 if len(buttons)!=1:
-                    raise RuntimeError("aviso: OK não identificado unicamente no aviso.")
+                    raise RuntimeError(etapa+": OK não identificado unicamente no aviso.")
                 check()
                 buttons[0].click_input()
-                log("aviso: OK enviado; verificando inclusão efetiva do executado.")
-                expected_doc=digits(values[4])
-                expected_name=norm(values[3])
+                log(etapa+": OK enviado.")
                 for _ in range(10):
                     wait(.3)
-                    rows=[]
-                    for row in window.descendants():
-                        try:
-                            if row.element_info.control_type not in ("DataItem","ListItem") or not row.is_visible():
-                                continue
-                            texts=[row.window_text()]+[item.window_text() for item in row.descendants(control_type="Text") if item.is_visible()]
-                            if any(digits(t)==expected_doc for t in texts) and any(norm(t)==expected_name for t in texts):
-                                rows.append(row)
-                        except Exception:
-                            continue
-                    if len(rows)==1:
-                        log("aviso: executado identificado na grade por nome e documento; prosseguindo.")
-                        return
-                    if len(rows)>1:
-                        raise RuntimeError("aviso: identificação ambígua na grade; registro não salvo.")
-                raise RuntimeError("aviso: inclusão não confirmada após OK; registro não salvo.")
+                    if not alert():
+                        log(etapa+": aviso fechado; retomando fluxo.")
+                        return True
+                raise RuntimeError(etapa+": aviso permanece aberto.")
             wait(.3)
-        log("aviso: mensagem específica não identificada.")
+        log(etapa+": aviso específico não identificado.")
+        return False
     def salvar_minuta():
         check()
         log("salvar: retornando ao topo da página")
@@ -448,10 +433,11 @@ def preencher(refs, values, ctx, stop, log):
     log("incluir: procurando botão azul de inclusão")
     click("incluir")
     wait(1.0)
-    tratar_aviso_documento()
+    tratar_aviso("O CPF/CNPJ informado não está com situação cadastral regular/ativo na Receita Federal.", "aviso cadastral")
     log("Inclusão solicitada; iniciando preenchimento da CDA")
     conferir_valor,campo_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
+    tratar_aviso("Ordem transformada em solidária.", "aviso ordem solidária")
     log("Aplicação solicitada; iniciando retorno ao topo para salvar.")
     salvar_minuta()
