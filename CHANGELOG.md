@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.25 — 2026-12-09
+- Registrada validação da leitura 0/0 e envio do clique nos três pontos.
+- Ajustada verificação de foco durante abertura do menu da certidão, com escopo restrito à janela original ou popup pertencente a ela.
+- Intensificada rolagem inicial e preservados os fluxos de certidão e minuta.
+- Teste presencial pendente; sem alterações em imagens e dependências.
+
 ## 0.8.24 — 2026-12-09
 - Reduzida espera após aplicação da CDA e busca do aviso solidário.
 - Direcionado cursor para a área de conteúdo antes da rolagem rápida.
