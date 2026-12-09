@@ -23,12 +23,12 @@ TARGETS = (
 FOLDER = Path(__file__).resolve().parent / "imagens"
 
 # Identidade visual própria: carvão, grafite e amarelo.
-BG="#101010"
-PANEL="#1C1C1C"
+BG="#101216"
+PANEL="#1B1E24"
 FG="#F4F4F4"
 MUTED="#B3B3B3"
-ACCENT="#FFC400"
-LINE="#333333"
+ACCENT="#D8B56A"
+LINE="#353942"
 
 def aplicar_tema(root):
     root.configure(bg=BG)
@@ -40,21 +40,21 @@ def aplicar_tema(root):
     style.configure("Panel.TFrame",background=PANEL)
     style.configure("TLabel",background=BG,foreground=FG)
     style.configure("Muted.TLabel",foreground=MUTED)
-    style.configure("Title.TLabel",font=("Segoe UI",22,"bold"),foreground=FG)
+    style.configure("Title.TLabel",font=("Segoe UI",24,"bold"),foreground=FG)
     style.configure("Accent.TLabel",foreground=ACCENT,font=("Segoe UI",10,"bold"))
     style.configure("Panel.TLabel",background=PANEL,foreground=FG)
     style.configure("Metric.TLabel",background=PANEL,foreground=ACCENT,font=("Segoe UI",20,"bold"))
     style.configure("TNotebook",background=BG,borderwidth=0,tabmargins=(0,0,0,8))
     style.configure("TNotebook.Tab",background=PANEL,foreground=MUTED,padding=(22,12),borderwidth=0)
-    style.map("TNotebook.Tab",background=[("selected",ACCENT),("active",LINE)],foreground=[("selected",BG)])
+    style.map("TNotebook.Tab",background=[("selected",LINE),("active",PANEL)],foreground=[("selected",ACCENT)])
     style.configure("TButton",background=PANEL,foreground=FG,bordercolor=LINE,lightcolor=PANEL,darkcolor=PANEL,padding=(12,7),relief="flat")
     style.map("TButton",background=[("active",LINE),("pressed",LINE)])
     style.configure("Primary.TButton",background=ACCENT,foreground=BG,font=("Segoe UI",10,"bold"),padding=(18,10))
-    style.map("Primary.TButton",background=[("active","#FFD54F"),("pressed","#E5AD00")],foreground=[("active",BG)])
+    style.map("Primary.TButton",background=[("active","#E8CB89"),("pressed","#BFA05D")],foreground=[("active",BG)])
     style.configure("Compact.TButton",padding=(10,3))
     style.configure("Stop.TButton",foreground="#FF9292",background=PANEL)
     style.configure("Treeview",background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=30,borderwidth=0)
-    style.configure("Treeview.Heading",background="#292929",foreground=ACCENT,font=("Segoe UI",10,"bold"),padding=(5,8))
+    style.configure("Treeview.Heading",background="#262A32",foreground=ACCENT,font=("Segoe UI",10,"bold"),padding=(5,8))
     style.map("Treeview",background=[("selected",ACCENT)],foreground=[("selected",BG)])
     style.configure("TCombobox",fieldbackground=PANEL,background=LINE,foreground=FG,arrowcolor=ACCENT,padding=5)
     style.map("TCombobox",fieldbackground=[("readonly",PANEL)],foreground=[("readonly",FG)],selectbackground=[("readonly",PANEL)],selectforeground=[("readonly",FG)])
@@ -68,16 +68,16 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.22")
+    root.title("ROB-STJSP | 0.8.23")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
-    header=ttk.Frame(root,padding=(22,12))
+    header=ttk.Frame(root,padding=(24,16))
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
-    ttk.Label(header,text="  /  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.22  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
-    tk.Frame(root,bg=ACCENT,height=2).pack(fill="x",padx=22)
+    ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
+    ttk.Label(header,text="v0.8.23  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
     states={k:tk.StringVar() for k,_ in TARGETS}
