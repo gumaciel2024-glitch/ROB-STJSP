@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.31
+# ROB-STJSP — v0.8.32
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -129,3 +129,6 @@ O registro da versão anterior confirmou reconhecimento do cabeçalho e envio de
 
 ## Download direto da certidão (v0.8.31)
 Execute INSTALAR.bat novamente para instalar pypdf. A rotina observa Downloads do Windows e diretórios de download configurados nos perfis Edge locais, a partir de antes da geração. Caso não haja diálogo, busca somente PDFs novos e estáveis, valida o título da certidão e CPF/CNPJ do executado no conteúdo e copia o único arquivo correspondente para Sem relacionamento com nome CNJ, sem sobrescrever nem excluir o original. Também reconhece controles Baixar/Download do visualizador. Mantida a rotina Salvar como. Não há transferência de dados para serviços externos. Limitações: PDF sem texto extraível, pasta não identificada, múltiplos candidatos ou ausência de download interrompem o fluxo; teste presencial pendente.
+
+## Clique direto no disquete (v0.8.32)
+Depois de confirmar o visualizador PDF, procura o ícone de disquete fornecido pelo operador na parte superior da janela, com reconhecimento em múltiplas escalas e conferência de posição antes do clique. Como alternativa, usa um botão Salvar acessível e único na barra superior. Não envia Ctrl+S. Mantém a observação de download direto e o fluxo Salvar como, com destino Sem relacionamento e número CNJ. Sem novas dependências ou calibrações. Teste presencial pendente.
