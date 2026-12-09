@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.26
+# ROB-STJSP — v0.8.27
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -114,3 +114,6 @@ O registro da versão anterior confirmou leitura 0/0 e envio do clique no menu. 
 
 ## Seleção da certidão e salvamento (v0.8.26)
 Reconhece a opção completa ou truncada em `Gerar Certidão de Impossibilidade de Protoc...`, inclusive em controles de texto acessível; representações sobrepostas da mesma opção são deduplicadas. Após selecionar, identifica a janela ativa pelo identificador Windows e processo do navegador, aguarda confirmação do visualizador PDF antes de Ctrl+S e verifica o foco do diálogo Salvar como. Mantém destino local `Sem relacionamento/`, nome CNJ e prevenção de sobrescrita. Rolagem, leitura 0/0 e clique nos três pontos preservados conforme validação do operador. Teste presencial das etapas posteriores pendente.
+
+## Reconhecimento visual do menu (v0.8.27)
+Após leitura 0/0 e clique nos três pontos, procura a opção de certidão por correspondência visual em múltiplas escalas na região próxima ao botão. A referência embutida contém somente um recorte genérico do texto da opção, sem dados processuais. Exige alvo único e reconfirma a posição e o foco antes do clique. Mantém reconhecimento por acessibilidade como alternativa. Não requer nova calibração nem dependências adicionais. O salvamento PDF e a pasta local Sem relacionamento permanecem inalterados. Validação no Edge pendente.
