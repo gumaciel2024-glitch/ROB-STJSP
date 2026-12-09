@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.14 — 2026-12-09
+- Registrada validação do fluxo individual até salvamento na versão 0.8.13.
+- Adicionado tratamento específico do aviso de situação cadastral irregular/inativa, com fechamento automático por OK identificado na notificação.
+- Após o aviso, prossegue somente se nome e documento corresponderem a uma linha única da grade; caso contrário interrompe sem salvar.
+- Imagens e dependências preservadas; teste presencial do aviso e da grade pendente.
+
 ## 0.8.13 — 2026-12-09
 - Unificado o teste de preenchimento e salvamento; removida opção de executar o fluxo completo sem salvar.
 - Retorno ao topo e clique em Salvar executados automaticamente após aplicação da CDA.
