@@ -10,6 +10,7 @@ import ctypes
 from ctypes import wintypes
 import unicodedata
 import pyautogui as pg
+import pyperclip
 from pywinauto import Desktop
 from planilha import digits
 from motor import contexto
@@ -331,12 +332,12 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             try:
                 if not e.is_visible() or not e.is_enabled():
                     continue
-                if norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name"):
-                    found.append(e)
-                    continue
                 parent=e
-                for _ in range(3):
-                    if str(parent.element_info.automation_id) in ("1148","FileNameControlHost"):
+                for _ in range(5):
+                    if parent is None:
+                        break
+                    if (norm(parent.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name")
+                            or str(parent.element_info.automation_id) in ("1148","FileNameControlHost","1001")):
                         found.append(e)
                         break
                     parent=parent.parent()
@@ -347,16 +348,16 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         return [b for b in dialog.descendants(control_type="Button")
                 if b.is_visible() and b.is_enabled() and norm(b.window_text()).replace("&","") in ("salvar","save")]
     def find_dialog():
+        # The foreground native Save As dialog can be exposed under a
+        # different accessibility root. Do not require its Edit beforehand.
+        titles=("salvar como","save as","salvar","save","salvar arquivo","save file")
+        hwnd=u.GetForegroundWindow()
+        if hwnd and hwnd!=pdf_hwnd and related(hwnd) and norm(window_title(hwnd)) in titles:
+            return desktop.window(handle=hwnd).wrapper_object()
         candidates=[]
         for w in desktop.windows():
             try:
-                hwnd=w.handle
-                if hwnd==pdf_hwnd or not related(hwnd) or not w.is_visible():
-                    continue
-                title=norm(w.window_text())
-                if title not in ("salvar como","save as","salvar","save","salvar arquivo","save file"):
-                    continue
-                if len(filename_edits(w))==1 and len(save_buttons(w))==1:
+                if w.handle!=pdf_hwnd and related(w.handle) and w.is_visible() and norm(w.window_text()) in titles:
                     candidates.append(w)
             except Exception:
                 continue
@@ -460,19 +461,51 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
         raise RuntimeError("certidão: não foi possível ativar o diálogo de salvamento.")
     log("certidão: diálogo de salvamento localizado e ativado.")
+    def guard_dialog():
+        if stop.is_set() or u.GetForegroundWindow()!=dialog_hwnd or destination.exists():
+            raise RuntimeError("certidão: diálogo alterado ou destino já existente.")
+    guard_dialog()
     edits=filename_edits(dialog)
     if len(edits)!=1:
-        raise RuntimeError("certidão: campo Nome do arquivo não identificado.")
-    if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
-        raise RuntimeError("certidão: foco do diálogo alterado.")
-    edits[0].set_focus()
-    edits[0].set_edit_text(str(destination))
-    if edits[0].get_value()!=str(destination):
-        raise RuntimeError("certidão: caminho do arquivo não conferido no diálogo.")
-    log("certidão: caminho completo preenchido e conferido.")
+        # Windows common file dialog: Alt+N focuses the localized Name field.
+        # Only accept a focused Edit inside this verified dialog.
+        pg.hotkey("alt","n")
+        if stop.wait(.15):
+            raise RuntimeError("certidão: interrompida.")
+        guard_dialog()
+        edits=[]
+        for e in dialog.descendants(control_type="Edit"):
+            try:
+                if e.is_visible() and e.is_enabled() and e.has_keyboard_focus():
+                    edits.append(e)
+            except Exception:
+                continue
+    if len(edits)!=1:
+        raise RuntimeError("certidão: campo Nome não identificado unicamente no diálogo.")
+    edit=edits[0]
+    edit.set_focus()
+    guard_dialog()
+    if not edit.has_keyboard_focus():
+        raise RuntimeError("certidão: campo Nome não recebeu foco.")
+    # Paste an absolute path rather than browsing folders or retaining UUID.
+    previous=pyperclip.paste()
+    try:
+        pyperclip.copy(str(destination))
+        guard_dialog()
+        pg.hotkey("ctrl","a")
+        pg.hotkey("ctrl","v")
+        if stop.wait(.20):
+            raise RuntimeError("certidão: interrompida.")
+        guard_dialog()
+        if edit.get_value()!=str(destination):
+            raise RuntimeError("certidão: caminho completo não conferido no campo Nome.")
+    finally:
+        pyperclip.copy(previous)
+    log("certidão: caminho completo da pasta do robô preenchido e conferido.")
     saves=save_buttons(dialog)
-    if len(saves)!=1 or stop.is_set() or destination.exists() or u.GetForegroundWindow()!=dialog_hwnd:
-        raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
+    guard_dialog()
+    if len(saves)!=1:
+        raise RuntimeError("certidão: botão Salvar não identificado unicamente.")
     saves[0].click_input()
     log("certidão: clique em Salvar enviado; verificando arquivo no destino.")
     for _ in range(80):
