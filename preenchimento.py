@@ -325,8 +325,8 @@ def preencher(refs, values, ctx, stop, log):
             raise RuntimeError("aplicar: campo ou botão mudou antes do clique.")
         button.click_input()
         log("aplicar: clique enviado")
-        wait(1.0)
-    def tratar_aviso(phrase, etapa):
+        wait(.3)
+    def tratar_aviso(phrase, etapa, tentativas=10):
         # Close only the exact notification and its own OK button.
         window=Desktop(backend="uia").window(handle=ctx[0])
         def norm(s):
@@ -335,7 +335,7 @@ def preencher(refs, values, ctx, stop, log):
             check()
             return [i for i in window.descendants(control_type="Text")
                     if i.is_visible() and norm(i.window_text())==norm(phrase)]
-        for _ in range(10):
+        for _ in range(tentativas):
             check()
             matches=alert()
             if len(matches)>1:
@@ -439,7 +439,7 @@ def preencher(refs, values, ctx, stop, log):
     conferir_valor,campo_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
-    tratar_aviso("Ordem transformada em solidária.", "aviso ordem solidária")
+    tratar_aviso("Ordem transformada em solidária.", "aviso ordem solidária", tentativas=3)
     if tratar_sem_relacionamento(values,ctx,stop,log,wait):
         return "certidao"
     log("Aplicação solicitada; iniciando retorno ao topo para salvar.")
