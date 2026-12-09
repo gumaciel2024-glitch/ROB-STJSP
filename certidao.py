@@ -267,6 +267,18 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if not hwnd or not browser_pid or pid(hwnd)!=browser_pid:
             return None,None
         return hwnd,desktop.window(handle=hwnd).wrapper_object()
+    # Reference contains only the generic document heading, no case data.
+    heading=cv2.imdecode(np.frombuffer(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAdIAAAAWAQAAAABcFSCNAAACAklEQVR42sWUz2pTQRjFfzM3NBcMvcGFuKjNLLqWriSFix2koI+RR6i4uYvQTEkX2RnfwEdw4UYQGTFoKBR9A6exC5e3oeANTO64yE1Ni6ss9NvMv+/MzHfOmRGBdeOjZP34gw3x+th1zr2qeqII5nr6J2r6t/QZBD3nAmZAMJkwKZ8JSZ544erFp3Ozj6/bzCX3w5bwLZMSyESJq7stsrprmSy4lpUMrOQb0Cvygor1r3TTkaUAAuAACxg/mVJ0z/OBZZIjwz180n9JavnxnqxfULrkKH335g6RBTJzmOQ9tl1JGrmz4y8vOhu9R44zg0QtC+/UFLWqriehgQWg5sGAAKQtacPmWAugjUQscih9hYtjIDbFkh+9wuwQLuChhiHIEmIMCIctYa4IFo8b7jF/BkABJ0BMqW9rpOGyuRhUDZdDsXGl9LUslIBnNN+5hbUUKAi+1DlEjhrsBHG05aK3y6zHQBfMTetJCTQ0oF4vTdasW1QnYkFjSBclG/YjcvCVYCAJGmlv7GfilfuTr64YUHAKHILELcQvZ7+8w1e2/DClufCE7zuGEBRAuxhTTtvj74pijBQTLUUOI82DAwbzGKmQo6d3n6v5AZIBm5ccM0ECfs+QqNmrCXLPIDEGMhCGZkxUvQtOaloTA5GDzrLEbbVL3NhVxqJ2Ef/93/i32N/6NcTmBFbFjgAAAABJRU5ErkJggg=="),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    def heading_visible():
+        shot=np.asarray(pg.screenshot().convert("L"))
+        shot=cv2.threshold(shot,150,255,cv2.THRESH_BINARY)[1]
+        for scale in (.7,.8,.9,1,1.1,1.2,1.3,1.5):
+            ref=cv2.resize(heading,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST)
+            if ref.shape[0]>shot.shape[0] or ref.shape[1]>shot.shape[1]:
+                continue
+            if cv2.minMaxLoc(cv2.matchTemplate(shot,ref,cv2.TM_CCOEFF_NORMED))[1]>=.80:
+                return True
+        return False
     for _ in range(50):
         if stop.wait(.3):
             raise RuntimeError("certidão: interrompida.")
@@ -275,6 +287,9 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             continue
         title=active.window_text().casefold()
         if "edge" in title and ".pdf" in title:
+            break
+        if heading_visible() and u.GetForegroundWindow()==pdf_hwnd:
+            log("certidão: título do documento reconhecido visualmente.")
             break
         # Edge PDF toolbar is exposed as a distinct accessible control.
         if "edge" in title:
@@ -290,19 +305,41 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     log("certidão: visualizador PDF confirmado.")
     pg.hotkey("ctrl","s")
     log("certidão: Ctrl+S enviado.")
-    for _ in range(30):
+    for _ in range(75):
         if stop.wait(.2):
             raise RuntimeError("certidão: interrompida.")
-        dialog_hwnd,dialog=active_window()
-        if dialog is not None and norm(dialog.window_text()) in ("salvar como","save as"):
+        dialog_hwnd=u.GetForegroundWindow()
+        if not dialog_hwnd:
+            continue
+        if pid(dialog_hwnd)!=browser_pid and u.GetAncestor(dialog_hwnd,3)!=u.GetAncestor(pdf_hwnd,3):
+            continue
+        dialog=desktop.window(handle=dialog_hwnd).wrapper_object()
+        if norm(dialog.window_text()) in ("salvar como","save as"):
             break
     else:
         raise RuntimeError("certidão: diálogo Salvar como não localizado.")
     edits=[e for e in dialog.descendants(control_type="Edit") if e.is_visible() and e.is_enabled() and norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name")]
     if len(edits)!=1:
+        # Standard Windows Save As filename edit is nested under control 1148.
+        # Use the native dialog identifier when the accessible name is absent.
+        edits=[]
+        for e in dialog.descendants(control_type="Edit"):
+            try:
+                if not e.is_visible() or not e.is_enabled():
+                    continue
+                parent=e
+                for _ in range(3):
+                    if str(parent.element_info.automation_id) in ("1148","FileNameControlHost"):
+                        edits.append(e)
+                        break
+                    parent=parent.parent()
+            except Exception:
+                continue
+    if len(edits)!=1:
         raise RuntimeError("certidão: campo Nome do arquivo não identificado.")
     if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
         raise RuntimeError("certidão: foco do diálogo alterado.")
+    edits[0].set_focus()
     edits[0].set_edit_text(str(destination))
     if edits[0].get_value()!=str(destination):
         raise RuntimeError("certidão: caminho do arquivo não conferido no diálogo.")
@@ -311,6 +348,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     if len(saves)!=1 or stop.is_set() or destination.exists() or u.GetForegroundWindow()!=dialog_hwnd:
         raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
     saves[0].click_input()
+    log("certidão: clique em Salvar enviado; verificando arquivo no destino.")
     for _ in range(40):
         if stop.wait(.25):
             raise RuntimeError("certidão: interrompida.")
