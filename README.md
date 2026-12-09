@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.17
+# ROB-STJSP — v0.8.18
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -87,3 +87,6 @@ Após aplicar a CDA e tratar o aviso de ordem solidária, o motor rola para baix
 
 ## Rolagem rápida da grade (v0.8.17)
 Após aplicar o valor, a descida até os indicadores usa Ctrl+End e rolagem inicial de 60 unidades, com até duas rolagens complementares de 40 unidades. Reduzidas as consultas à árvore de acessibilidade de nove para três e os intervalos de rolagem para 0,15 s. Mantidas as verificações dos indicadores e demais rotinas. Desempenho real ainda depende do Edge e precisa de teste presencial.
+
+## Rolagem intensiva (v0.8.18)
+Após a aplicação da CDA e tratamento do aviso, envia Ctrl+End e rolagem de 150 unidades sem pausa automática do PyAutoGUI entre comandos; aguarda 0,10 s antes de consultar a grade. Se necessário, até duas rolagens complementares de 100 unidades. Mantidos FAILSAFE, verificações de contexto e indicadores. Tempo real depende do navegador e da acessibilidade; teste presencial pendente.
