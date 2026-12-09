@@ -3,6 +3,8 @@ Arquivos e dados processuais ficam locais.
 """
 from pathlib import Path
 import re
+import ctypes
+from ctypes import wintypes
 import unicodedata
 import pyautogui as pg
 from pywinauto import Desktop
@@ -97,8 +99,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     pg.moveTo(width//2, int(height*.75), _pause=False)
     check()
     pg.hotkey("ctrl","end", _pause=False)
-    pg.scroll(-150, _pause=False)
-    wait(.30)
+    pg.scroll(-200, _pause=False)
+    wait(.20)
     # Complete the initial descent before querying the accessibility tree.
     # Avoid repeated full-tree scans interleaved with small scroll steps.
     for step in range(6):
@@ -135,15 +137,37 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     check()
     if not actions.is_enabled():
         raise RuntimeError("certidão: menu de ações indisponível.")
+    # The popup may temporarily own foreground focus. Keep the original
+    # browser handle and allow only a window owned by that same browser.
+    u=ctypes.windll.user32
+    u.GetForegroundWindow.restype=wintypes.HWND
+    u.GetAncestor.argtypes=[wintypes.HWND,wintypes.UINT]
+    u.GetAncestor.restype=wintypes.HWND
+    root_owner=u.GetAncestor(ctx[0],3)
+    def menu_context():
+        if stop.is_set() or tuple(pg.size())!=ctx[1]:
+            raise RuntimeError("certidão: interrompida ou resolução alterada.")
+        hwnd=u.GetForegroundWindow()
+        if hwnd!=ctx[0] and (not root_owner or u.GetAncestor(hwnd,3)!=root_owner):
+            return None
+        return hwnd
+    def menu_pause(seconds):
+        if stop.wait(seconds):
+            raise RuntimeError("certidão: interrompida.")
     actions.click_input()
     log("certidão: clique nos três pontos enviado.")
-    wait(.4)
+    menu_pause(.20)
     label="gerar certidao de impossibilidade de protocolo"
     options=[]
-    for _ in range(12):
-        check()
+    for _ in range(20):
+        hwnd=menu_context()
+        if hwnd is None:
+            menu_pause(.15)
+            continue
         options=[]
-        for item in window.descendants():
+        scopes=[window] if hwnd==ctx[0] else [desktop.window(handle=hwnd),window]
+        seen=set()
+        for item in (element for scope in scopes for element in scope.descendants()):
             try:
                 if item.element_info.control_type not in ("MenuItem","Button","ListItem","Hyperlink") or not item.is_visible() or not item.is_enabled():
                     continue
@@ -153,18 +177,23 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
                 except Exception:
                     pass
                 if any(norm(n)==label for n in names):
-                    options.append(item)
+                    rect=item.rectangle()
+                    key=(rect.left,rect.top,rect.right,rect.bottom)
+                    if key not in seen:
+                        seen.add(key)
+                        options.append(item)
             except Exception:
                 continue
         if len(options)>1:
             raise RuntimeError("certidão: opção de geração ambígua.")
         if options:
             break
-        wait(.25)
+        menu_pause(.15)
     if len(options)!=1:
         raise RuntimeError("certidão: opção de geração não identificada unicamente; verifique o texto acessível do menu.")
     log("certidão: opção de geração localizada.")
-    check()
+    if menu_context()!=hwnd:
+        raise RuntimeError("certidão: foco mudou antes da seleção da opção.")
     options[0].click_input()
     log("certidão: geração solicitada; aguardando visualizador PDF.")
     # A new Edge tab can change the window title. Only save an explicitly
