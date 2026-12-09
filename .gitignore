@@ -15,3 +15,6 @@ calibracoes/
 
 /imagens/*
 !/imagens/README.md
+
+/Sem relacionamento/
+*.pdf
