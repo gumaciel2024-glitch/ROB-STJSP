@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.15 — 2026-12-09
+- Registrado sucesso do clique OK do aviso cadastral pelo operador.
+- Generalizado tratamento dos dois avisos específicos e removida checagem adicional da grade após aviso cadastral.
+- Adicionado fechamento de 'Ordem transformada em solidária.' após aplicação do valor e antes do salvamento.
+- Mantidos fluxo normal, validações existentes e ausência de protocolo.
+- Imagens e dependências inalteradas; teste presencial pendente.
+
 ## 0.8.14 — 2026-12-09
 - Registrada validação do fluxo individual até salvamento na versão 0.8.13.
 - Adicionado tratamento específico do aviso de situação cadastral irregular/inativa, com fechamento automático por OK identificado na notificação.
