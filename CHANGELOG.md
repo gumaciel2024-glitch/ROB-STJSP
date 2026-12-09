@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.24 — 2026-12-09
+- Reduzida espera após aplicação da CDA e busca do aviso solidário.
+- Direcionado cursor para a área de conteúdo antes da rolagem rápida.
+- Ampliados tipos acessíveis dos indicadores e separado diagnóstico 0/0 do reconhecimento do menu.
+- Mantidos fluxos de salvamento, tema, referências e dependências. Teste presencial pendente.
+
 ## 0.8.23 — 2026-12-09
 - Removida exigência de nome idêntico na grade, mantendo identificação única por documento.
 - Ampliados tipos acessíveis de cabeçalhos e menu de ações; acrescentados logs de leitura 0/0 e clique nos três pontos.
