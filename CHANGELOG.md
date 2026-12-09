@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.28 — 2026-12-09
+- Abertura da certidão validada pelo operador.
+- Acrescentado reconhecimento visual do cabeçalho genérico do PDF.
+- Ampliada espera do diálogo de salvamento e identificação do campo Nome por controle nativo.
+- Mantidos caminho absoluto local, nome CNJ e verificação do arquivo; teste presencial pendente.
+
 ## 0.8.27 — 2026-12-09
 - Acrescentada localização visual da opção de geração de certidão a partir de recorte genérico fornecido pelo operador.
 - Busca regional em múltiplas escalas, com verificação de unicidade, posição e foco antes do clique.
