@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.26 — 2026-12-09
+- Reconhecida opção de certidão com texto completo ou truncado e controles de texto acessível.
+- Tratadas representações sobrepostas da mesma opção.
+- Substituída consulta de janela ativa por identificação via Windows, com validação do processo e foco nas etapas PDF e Salvar como.
+- Preservadas etapas já validadas, nome CNJ, pasta local e prevenção de sobrescrita. Teste presencial pendente.
+
 ## 0.8.25 — 2026-12-09
 - Registrada validação da leitura 0/0 e envio do clique nos três pontos.
 - Ajustada verificação de foco durante abertura do menu da certidão, com escopo restrito à janela original ou popup pertencente a ela.
