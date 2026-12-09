@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.22 — 2026-12-09
+- Interface Windows redesenhada com tema escuro, grafite e amarelo.
+- Cabeçalho próprio, navegação destacada, botões principais amarelos e indicadores da planilha.
+- Tabela, painel de execução e calibração harmonizados.
+- Mantidas as rotinas de automação, imagens e dependências; teste visual no Windows pendente.
+
 ## 0.8.21 — 2026-12-09
 - Ampliado reconhecimento da opção de geração de certidão pelo nome acessível completo e HelpText, com espera pelo menu.
 - Aceitos rótulos Nome e Name no diálogo Salvar como.
