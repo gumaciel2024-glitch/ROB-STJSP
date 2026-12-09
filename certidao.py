@@ -318,42 +318,83 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         pg.click(*heading_point)
         if stop.wait(.15) or u.GetForegroundWindow()!=pdf_hwnd:
             raise RuntimeError("certidão: foco alterado ao ativar o documento.")
-    pg.hotkey("ctrl","s")
-    log("certidão: Ctrl+S enviado.")
     pdf_pid=pid(pdf_hwnd)
-    for attempt in range(75):
-        if stop.wait(.2):
-            raise RuntimeError("certidão: interrompida.")
-        dialog_hwnd=u.GetForegroundWindow()
-        if not dialog_hwnd:
-            continue
-        if attempt==20 and dialog_hwnd==pdf_hwnd:
-            pg.hotkey("ctrl","s")
-            log("certidão: Ctrl+S repetido uma vez; aguardando diálogo.")
-        if pid(dialog_hwnd)!=pdf_pid and u.GetAncestor(dialog_hwnd,3)!=u.GetAncestor(pdf_hwnd,3):
-            continue
-        dialog=desktop.window(handle=dialog_hwnd).wrapper_object()
-        if norm(dialog.window_text()) in ("salvar como","save as"):
-            break
-    else:
-        raise RuntimeError("certidão: diálogo Salvar como não localizado.")
-    edits=[e for e in dialog.descendants(control_type="Edit") if e.is_visible() and e.is_enabled() and norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name")]
-    if len(edits)!=1:
-        # Standard Windows Save As filename edit is nested under control 1148.
-        # Use the native dialog identifier when the accessible name is absent.
-        edits=[]
+    pdf_owner=u.GetAncestor(pdf_hwnd,3)
+    def related(hwnd):
+        return bool(hwnd and (pid(hwnd)==pdf_pid or (pdf_owner and u.GetAncestor(hwnd,3)==pdf_owner)))
+    def filename_edits(dialog):
+        found=[]
         for e in dialog.descendants(control_type="Edit"):
             try:
                 if not e.is_visible() or not e.is_enabled():
                     continue
+                if norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name"):
+                    found.append(e)
+                    continue
                 parent=e
                 for _ in range(3):
                     if str(parent.element_info.automation_id) in ("1148","FileNameControlHost"):
-                        edits.append(e)
+                        found.append(e)
                         break
                     parent=parent.parent()
             except Exception:
                 continue
+        return found
+    def save_buttons(dialog):
+        return [b for b in dialog.descendants(control_type="Button")
+                if b.is_visible() and b.is_enabled() and norm(b.window_text()).replace("&","") in ("salvar","save")]
+    def find_dialog():
+        candidates=[]
+        for w in desktop.windows():
+            try:
+                hwnd=w.handle
+                if hwnd==pdf_hwnd or not related(hwnd) or not w.is_visible():
+                    continue
+                title=norm(w.window_text())
+                if title not in ("salvar como","save as","salvar","save","salvar arquivo","save file"):
+                    continue
+                if len(filename_edits(w))==1 and len(save_buttons(w))==1:
+                    candidates.append(w)
+            except Exception:
+                continue
+        if len(candidates)>1:
+            raise RuntimeError("certidão: mais de um diálogo de salvamento associado ao Edge.")
+        return candidates[0] if candidates else None
+    if find_dialog() is not None:
+        raise RuntimeError("certidão: já existe um diálogo de salvamento antes do Ctrl+S.")
+    pg.hotkey("ctrl","s")
+    log("certidão: Ctrl+S enviado.")
+    dialog=None
+    for attempt in range(60):
+        if stop.wait(.25):
+            raise RuntimeError("certidão: interrompida.")
+        dialog=find_dialog()
+        if dialog is not None:
+            break
+        if attempt==12 and u.GetForegroundWindow()==pdf_hwnd:
+            # The embedded Adobe viewer may ignore the shortcut; use only
+            # its uniquely named Save control, not a generic download action.
+            buttons=[]
+            for item in active.descendants(control_type="Button"):
+                try:
+                    if item.is_visible() and item.is_enabled() and norm(item.window_text()) in ("salvar","save","salvar como","save as","salvar pdf","save pdf","salvar uma copia","save a copy"):
+                        buttons.append(item)
+                except Exception:
+                    continue
+            if len(buttons)==1 and u.GetForegroundWindow()==pdf_hwnd and not stop.is_set():
+                buttons[0].click_input()
+                log("certidão: botão Salvar do visualizador acionado como alternativa.")
+            else:
+                log("certidão: botão Salvar do visualizador não identificado unicamente.")
+    if dialog is None:
+        raise RuntimeError("certidão: Ctrl+S enviado, mas nenhum diálogo de salvamento associado ao PDF foi encontrado.")
+    dialog_hwnd=dialog.handle
+    if u.GetForegroundWindow()!=dialog_hwnd:
+        dialog.set_focus()
+    if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
+        raise RuntimeError("certidão: não foi possível ativar o diálogo de salvamento.")
+    log("certidão: diálogo de salvamento localizado e ativado.")
+    edits=filename_edits(dialog)
     if len(edits)!=1:
         raise RuntimeError("certidão: campo Nome do arquivo não identificado.")
     if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
@@ -363,7 +404,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     if edits[0].get_value()!=str(destination):
         raise RuntimeError("certidão: caminho do arquivo não conferido no diálogo.")
     log("certidão: caminho completo preenchido e conferido.")
-    saves=[b for b in dialog.descendants(control_type="Button") if b.is_visible() and b.is_enabled() and norm(b.window_text()).replace("&","") in ("salvar","save")]
+    saves=save_buttons(dialog)
     if len(saves)!=1 or stop.is_set() or destination.exists() or u.GetForegroundWindow()!=dialog_hwnd:
         raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
     saves[0].click_input()
