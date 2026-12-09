@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.17 — 2026-12-09
+- Acelerada a rolagem descendente após aplicação da CDA, antes da leitura da grade.
+- Reduzidas consultas repetidas à acessibilidade e pausas entre movimentos.
+- Mantidos os fluxos de certidão e minuta, imagens e dependências.
+- Teste presencial de desempenho pendente.
+
 ## 0.8.16 — 2026-12-09
 - Adicionada leitura dos indicadores Relacionamentos e Atingidas da linha do executado após aplicação da CDA.
 - Para 0/0, implementada geração de certidão de impossibilidade de protocolo e tentativa de salvamento PDF por Ctrl+S em Sem relacionamento/, usando número do processo como nome.
