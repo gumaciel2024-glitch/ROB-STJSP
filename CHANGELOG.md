@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.21 — 2026-12-09
+- Ampliado reconhecimento da opção de geração de certidão pelo nome acessível completo e HelpText, com espera pelo menu.
+- Aceitos rótulos Nome e Name no diálogo Salvar como.
+- Acrescentada conferência do caminho completo antes do salvamento.
+- Preservados os dois fluxos, imagens, dependências e prevenção de sobrescrita. Teste presencial pendente.
+
 ## 0.8.20 — 2026-12-09
 - Corrigida descida incompleta da grade observada na gravação do teste.
 - Adicionadas rolagens complementares entre tentativas de leitura e ampliado limite para seis tentativas.
