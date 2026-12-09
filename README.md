@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.16
+# ROB-STJSP — v0.8.17
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -84,3 +84,6 @@ Após incluir o executado, fecha o aviso específico de situação cadastral irr
 
 ## Certidão de impossibilidade de protocolo (v0.8.16)
 Após aplicar a CDA e tratar o aviso de ordem solidária, o motor rola para baixo e identifica, por acessibilidade, a linha do executado pelo nome e documento e os indicadores Relacionamentos e Atingidas pelas respectivas colunas. Se ambos forem 0, abre o menu Ações, seleciona Gerar certidão de impossibilidade de protocolo, identifica o visualizador PDF no Edge e envia Ctrl+S. Salva em Sem relacionamento/ junto de app.py, com número CNJ formatado e extensão .pdf; a pasta é criada automaticamente. Não sobrescreve arquivos existentes. Confere presença e assinatura inicial PDF. Nesse caso não salva a minuta nem protocola; nos demais, mantém o salvamento normal. Se a grade, menu, visualizador ou diálogo não puderem ser identificados com segurança, interrompe. A estrutura de acessibilidade e a abertura do PDF ainda exigem teste presencial. Não são necessárias novas imagens ou dependências. Certidões excluídas do Git.
+
+## Rolagem rápida da grade (v0.8.17)
+Após aplicar o valor, a descida até os indicadores usa Ctrl+End e rolagem inicial de 60 unidades, com até duas rolagens complementares de 40 unidades. Reduzidas as consultas à árvore de acessibilidade de nove para três e os intervalos de rolagem para 0,15 s. Mantidas as verificações dos indicadores e demais rotinas. Desempenho real ainda depende do Edge e precisa de teste presencial.
