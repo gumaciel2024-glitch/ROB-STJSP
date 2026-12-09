@@ -77,7 +77,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             return unique([e for e in entries if e[1] in kinds and abs(center(e[3])[0]-x)<=distance and abs(center(e[3])[1]-dy)<=tolerance and center(e[3])[1]>header_bottom and (pattern is None or re.fullmatch(pattern,e[2]))])
         counts=[]
         for column in ("relacionamentos","atingidas"):
-            candidates=column_entries(column,("Button","Text","Custom","DataItem"),r"[0-9]+")
+            candidates=column_entries(column,("Button","Text","Custom","DataItem","Group","Hyperlink"),r"[0-9]+")
             buttons=[e for e in candidates if e[1]=="Button"]
             candidates=buttons or candidates
             if len(candidates)!=1:
@@ -88,12 +88,15 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         log(f"grade: Relacionamentos={counts[0]}; Atingidas={counts[1]}; procurando menu.")
         candidates=column_entries("acoes",("Button","Hyperlink"))
         if len(candidates)!=1:
-            return None,"menu de ações da linha não identificado unicamente"
+            return (tuple(counts),None),"menu de ações da linha não identificado unicamente"
         return (tuple(counts),candidates[0][0]),""
     log("certidão: procurando indicadores na grade do executado")
     check()
-    pg.hotkey("ctrl","end", _pause=False)
+    # Move the pointer into the page rather than leaving it over the alert.
+    width,height=ctx[1]
+    pg.moveTo(width//2, int(height*.75), _pause=False)
     check()
+    pg.hotkey("ctrl","end", _pause=False)
     pg.scroll(-150, _pause=False)
     wait(.30)
     # Complete the initial descent before querying the accessibility tree.
@@ -118,6 +121,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         log("grade: indicadores diferentes de 0/0; seguindo para salvar minuta.")
         return False
     log("grade: indicadores 0/0; iniciando rotina de certidão.")
+    if actions is None:
+        raise RuntimeError("certidão: 0/0 confirmado, mas menu de ações não identificado unicamente.")
     folder=Path(__file__).resolve().parent/"Sem relacionamento"
     folder.mkdir(exist_ok=True)
     process=digits(values[1])
