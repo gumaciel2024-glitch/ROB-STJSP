@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.22
+# ROB-STJSP — v0.8.23
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -102,3 +102,6 @@ O menu de geração é consultado em até 12 tentativas, utilizando o nome compl
 
 ## Interface visual (v0.8.22)
 Tema escuro inspirado na linguagem visual de aplicativos financeiros, com identidade própria do ROB-STJSP: fundo carvão, painéis grafite, destaques amarelos, cabeçalho, indicadores de registros válidos e com pendências, tabela e registro de execução escuros. Mantidas as três abas, as funções e dependências existentes. Nenhuma alteração nas rotinas SISBAJUD ou de certidão. Validação visual no Windows pendente.
+
+## Leitura da grade e tema visual (v0.8.23)
+A identificação da linha usa o CPF/CNPJ único, sem exigir igualdade do nome exibido com a planilha. Ampliados os tipos acessíveis de cabeçalho, documento e menu de ações, e acrescentados logs dos indicadores antes da busca do menu e do clique nos três pontos. Mantidos os critérios 0/0 para certidão, outros valores para minuta e interrupção em leitura inconclusiva. Tema escuro refinado com grafite azulado e dourado discreto. A referência visual externa não estava acessível; adaptação aproximada. Teste presencial pendente.
