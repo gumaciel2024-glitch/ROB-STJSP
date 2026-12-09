@@ -367,9 +367,81 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         log("certidão: PDF baixado automaticamente, conferido e salvo na pasta Sem relacionamento.")
         return True
     if find_dialog() is not None:
-        raise RuntimeError("certidão: já existe um diálogo de salvamento antes do Ctrl+S.")
-    pg.hotkey("ctrl","s")
-    log("certidão: Ctrl+S enviado.")
+        raise RuntimeError("certidão: já existe um diálogo antes do clique no disquete.")
+    # Generic toolbar icon supplied by the operator, without case data.
+    save_icon=cv2.imdecode(np.frombuffer(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAB8AAAAbCAYAAACEP1QvAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFpSURBVEhL7ZMxisJAGIWfCxHEWOUGEgQbpwjYWFoFL2FlITmAR7ASEvAQ3iFgkyaFhScQJFVCOuHXQmYrZfMnZiLoZmH94DXvzc9jfmYaRCRRE1/c+E0+5bXwf8sbqq+23W7hui4OhwOPMrTbbdi2jcViAU3TeFwMEckyjUYjGQSBJCLZ6/Vy+c2P41jO53M5m83k6XTKnSmScu1JksCyLG7n6HQ6WC6XICJ4nsfjQpTlP2m1WkjTNONdLhc0m00AgKZpWK1W2Gw2mTOPeKrccRxMJhMIIe4aDoeYTqf3M7qug4gyc49QPjghBPb7PbdLqTrz1M1fTeVyz/My6y7Ser3mY+Xw5891+179fl9GUZTLb4qiSA4Gg8yMSpVvfr1eYRgGt+8YhoHz+cztUiqXv4O/XW6aJna7HbcfEoYhTNPkdiHKf+77PlzXxfF45FEh3W4XjuNgPB7zKIey/J0o1/5OPuW1UGv5N2r9NzWNdoAXAAAAAElFTkSuQmCC"),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    if save_icon is None:
+        raise RuntimeError("certidão: referência do disquete inválida.")
+    def visual_save():
+        shot=np.asarray(pg.screenshot().convert("L"))
+        rect=active.rectangle()
+        h,w=shot.shape
+        x0=max(0,rect.left)
+        x1=min(w,rect.right)
+        y0=max(0,rect.top)
+        y1=min(h,rect.bottom,y0+max(220,int((rect.bottom-rect.top)*.20)))
+        area=shot[y0:y1,x0:x1]
+        if area.size==0:
+            return None
+        # Search only the upper toolbar; combine nearby matches across scales.
+        hits=[]
+        for scale in (.75,.85,1.,1.1,1.25,1.5):
+            ref=cv2.resize(save_icon,None,fx=scale,fy=scale,interpolation=cv2.INTER_LINEAR)
+            rh,rw=ref.shape
+            if rh>area.shape[0] or rw>area.shape[1]:
+                continue
+            scores=cv2.matchTemplate(area,ref,cv2.TM_CCOEFF_NORMED)
+            for _ in range(8):
+                _,score,_,point=cv2.minMaxLoc(scores)
+                if score<.90:
+                    break
+                px,py=point
+                hits.append((score,x0+px+rw//2,y0+py+rh//2))
+                scores[max(0,py-rh//2):py+rh//2+1,max(0,px-rw//2):px+rw//2+1]=-1
+        groups=[]
+        for score,x,y in sorted(hits,reverse=True):
+            if not any(abs(x-g[1])<=12 and abs(y-g[2])<=12 for g in groups):
+                groups.append((score,x,y))
+        if len(groups)!=1:
+            return None
+        return groups[0][1:]
+    def accessible_save():
+        buttons=[]
+        for item in active.descendants(control_type="Button"):
+            try:
+                if item.is_visible() and item.is_enabled() and norm(item.window_text()) in ("salvar","save","salvar como","save as","salvar pdf","save pdf","salvar uma copia","save a copy","salvar uma copia do pdf","save a copy of the pdf"):
+                    rect=item.rectangle()
+                    bounds=active.rectangle()
+                    if bounds.top<=rect.top<bounds.top+max(220,int((bounds.bottom-bounds.top)*.20)):
+                        buttons.append(item)
+            except Exception:
+                continue
+        return buttons[0] if len(buttons)==1 else None
+    log("certidão: procurando ícone de disquete na barra do PDF.")
+    clicked=False
+    for _ in range(12):
+        if stop.is_set() or u.GetForegroundWindow()!=pdf_hwnd:
+            raise RuntimeError("certidão: foco do PDF alterado antes do clique.")
+        point=visual_save()
+        if point is not None:
+            if stop.wait(.12) or u.GetForegroundWindow()!=pdf_hwnd:
+                raise RuntimeError("certidão: foco alterado durante conferência do disquete.")
+            second=visual_save()
+            if second is not None and abs(point[0]-second[0])<=3 and abs(point[1]-second[1])<=3 and u.GetForegroundWindow()==pdf_hwnd and not stop.is_set():
+                pg.click(*second)
+                clicked=True
+                log("certidão: clique no ícone de disquete enviado por imagem.")
+                break
+        button=accessible_save()
+        if button is not None and not stop.is_set() and u.GetForegroundWindow()==pdf_hwnd:
+            button.click_input()
+            clicked=True
+            log("certidão: clique no botão Salvar enviado por acessibilidade.")
+            break
+        if stop.wait(.25):
+            raise RuntimeError("certidão: interrompida.")
+    if not clicked:
+        raise RuntimeError("certidão: disquete/Salvar não identificado unicamente; nenhum clique enviado.")
     dialog=None
     for attempt in range(100):
         if stop.wait(.25):
@@ -380,21 +452,6 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         dialog=find_dialog()
         if dialog is not None:
             break
-        if attempt==12 and u.GetForegroundWindow()==pdf_hwnd:
-            # The embedded Adobe viewer may ignore the shortcut; use only
-            # its uniquely named Save control, not a generic download action.
-            buttons=[]
-            for item in active.descendants(control_type="Button"):
-                try:
-                    if item.is_visible() and item.is_enabled() and norm(item.window_text()) in ("salvar","save","salvar como","save as","salvar pdf","save pdf","salvar uma copia","save a copy","baixar","download","baixar pdf","download pdf","salvar uma copia do pdf","save a copy of the pdf"):
-                        buttons.append(item)
-                except Exception:
-                    continue
-            if len(buttons)==1 and u.GetForegroundWindow()==pdf_hwnd and not stop.is_set():
-                buttons[0].click_input()
-                log("certidão: botão Salvar do visualizador acionado como alternativa.")
-            else:
-                log("certidão: botão Salvar do visualizador não identificado unicamente.")
     if dialog is None:
         raise RuntimeError("certidão: nenhum diálogo de salvamento nem novo PDF correspondente encontrado em Downloads.")
     dialog_hwnd=dialog.handle
