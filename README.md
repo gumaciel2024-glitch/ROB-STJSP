@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.19
+# ROB-STJSP — v0.8.20
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -93,3 +93,6 @@ Após a aplicação da CDA e tratamento do aviso, envia Ctrl+End e rolagem de 15
 
 ## Leitura da grade (v0.8.19)
 A leitura de Relacionamentos e Atingidas passa a usar as posições dos cabeçalhos e a linha identificada pelo documento e nome, sem exigir que o Edge exponha a linha como DataItem. Aceita indicadores numéricos em Button ou texto acessível. Se ambos forem zero, exige identificação única do menu Ações e segue para certidão; se qualquer indicador for diferente de zero, retorna ao fluxo de salvamento da minuta sem exigir o menu Ações. Mantida rolagem rápida; quatro tentativas com diagnóstico específico. Leitura inconclusiva interrompe sem salvar, sem presumir zeros ou ausência de relacionamento. Teste presencial pendente.
+
+## Visibilidade da grade (v0.8.20)
+A gravação do teste mostrou os cabeçalhos visíveis, mas a linha abaixo do limite da janela. A busca agora realiza até seis leituras, com rolagem descendente complementar entre as tentativas em vez de apenas aguardar. A janela de registro passa a mostrar automaticamente as últimas mensagens. Mantidos os critérios 0/0 para certidão, outros valores para minuta e interrupção se leitura inconclusiva. Teste presencial pendente.
