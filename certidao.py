@@ -72,11 +72,10 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         return tuple(map(int,counts)),actions
     log("certidão: procurando indicadores na grade do executado")
     check()
-    pg.hotkey("ctrl","end")
-    wait(.15)
+    pg.hotkey("ctrl","end", _pause=False)
     check()
-    pg.scroll(-60)
-    wait(.15)
+    pg.scroll(-150, _pause=False)
+    wait(.10)
     # Complete the initial descent before querying the accessibility tree.
     # Avoid repeated full-tree scans interleaved with small scroll steps.
     for step in range(3):
@@ -85,8 +84,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if result is not None:
             break
         if step<2:
-            pg.scroll(-40)
-            wait(.15)
+            pg.scroll(-100, _pause=False)
+            wait(.10)
     else:
         raise RuntimeError("certidão: grade ou indicadores não identificados com segurança.")
     counts,actions=result
