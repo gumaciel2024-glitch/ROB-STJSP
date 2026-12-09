@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.18
+# ROB-STJSP — v0.8.19
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -90,3 +90,6 @@ Após aplicar o valor, a descida até os indicadores usa Ctrl+End e rolagem inic
 
 ## Rolagem intensiva (v0.8.18)
 Após a aplicação da CDA e tratamento do aviso, envia Ctrl+End e rolagem de 150 unidades sem pausa automática do PyAutoGUI entre comandos; aguarda 0,10 s antes de consultar a grade. Se necessário, até duas rolagens complementares de 100 unidades. Mantidos FAILSAFE, verificações de contexto e indicadores. Tempo real depende do navegador e da acessibilidade; teste presencial pendente.
+
+## Leitura da grade (v0.8.19)
+A leitura de Relacionamentos e Atingidas passa a usar as posições dos cabeçalhos e a linha identificada pelo documento e nome, sem exigir que o Edge exponha a linha como DataItem. Aceita indicadores numéricos em Button ou texto acessível. Se ambos forem zero, exige identificação única do menu Ações e segue para certidão; se qualquer indicador for diferente de zero, retorna ao fluxo de salvamento da minuta sem exigir o menu Ações. Mantida rolagem rápida; quatro tentativas com diagnóstico específico. Leitura inconclusiva interrompe sem salvar, sem presumir zeros ou ausência de relacionamento. Teste presencial pendente.
