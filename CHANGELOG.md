@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.32 — 2026-12-09
+- Substituído Ctrl+S pelo clique direto no ícone de disquete do visualizador PDF.
+- Incorporada referência genérica fornecida pelo operador, com busca visual em múltiplas escalas e confirmação de posição.
+- Alternativa por botão Salvar acessível e único na barra superior.
+- Mantidas rotinas de diálogo, download direto, nome CNJ e prevenção de sobrescrita; teste presencial pendente.
+
 ## 0.8.31 — 2026-12-09
 - Incluída alternativa para download direto, com observação de arquivos novos e validação do conteúdo da certidão e CPF/CNPJ.
 - Copia o PDF correspondente para Sem relacionamento com nome CNJ, sem sobrescrever ou excluir o original.
