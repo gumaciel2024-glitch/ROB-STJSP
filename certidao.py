@@ -136,14 +136,30 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     wait(.4)
     label="gerar certidao de impossibilidade de protocolo"
     options=[]
-    for item in window.descendants():
-        try:
-            if item.element_info.control_type in ("MenuItem","Button","ListItem") and item.is_visible() and item.is_enabled() and norm(item.window_text())==label:
-                options.append(item)
-        except Exception:
-            continue
+    for _ in range(12):
+        check()
+        options=[]
+        for item in window.descendants():
+            try:
+                if item.element_info.control_type not in ("MenuItem","Button","ListItem","Hyperlink") or not item.is_visible() or not item.is_enabled():
+                    continue
+                names=[item.window_text(),item.element_info.name]
+                try:
+                    names.append(item.element_info.element.CurrentHelpText)
+                except Exception:
+                    pass
+                if any(norm(n)==label for n in names):
+                    options.append(item)
+            except Exception:
+                continue
+        if len(options)>1:
+            raise RuntimeError("certidão: opção de geração ambígua.")
+        if options:
+            break
+        wait(.25)
     if len(options)!=1:
-        raise RuntimeError("certidão: opção de geração não identificada unicamente.")
+        raise RuntimeError("certidão: opção de geração não identificada unicamente; verifique o texto acessível do menu.")
+    log("certidão: opção de geração localizada.")
     check()
     options[0].click_input()
     log("certidão: geração solicitada; aguardando visualizador PDF.")
@@ -178,10 +194,13 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             break
     else:
         raise RuntimeError("certidão: diálogo Salvar como não localizado.")
-    edits=[e for e in dialog.descendants(control_type="Edit") if e.is_visible() and e.is_enabled() and norm(e.window_text()) in ("nome do arquivo","file name")]
+    edits=[e for e in dialog.descendants(control_type="Edit") if e.is_visible() and e.is_enabled() and norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name")]
     if len(edits)!=1:
         raise RuntimeError("certidão: campo Nome do arquivo não identificado.")
     edits[0].set_edit_text(str(destination))
+    if edits[0].get_value()!=str(destination):
+        raise RuntimeError("certidão: caminho do arquivo não conferido no diálogo.")
+    log("certidão: caminho completo preenchido e conferido.")
     saves=[b for b in dialog.descendants(control_type="Button") if b.is_visible() and b.is_enabled() and norm(b.window_text()).replace("&","") in ("salvar","save")]
     if len(saves)!=1 or stop.is_set() or destination.exists():
         raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
