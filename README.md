@@ -1,6 +1,6 @@
-# ROB-STJSP — v0.8.11
+# ROB-STJSP — v0.8.12
 
-Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche dados básicos de uma linha selecionada, sem salvar minutas nem protocolar.
+Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche uma linha selecionada com salvamento opcional de minuta, sem protocolar.
 
 ## Instalação
 Extraia o ZIP completo. Execute INSTALAR.bat ou instale manualmente:
@@ -69,3 +69,6 @@ Preenchimento da CDA validado pelo responsável. O clique de aplicação agora c
 
 ## Desambiguação do botão aplicar (v0.8.11)
 O log da versão anterior confirmou múltiplos alvos visualmente compatíveis após conferência da CDA. A busca de aplicar.png agora é restrita à região lateral direita do campo monetário previamente identificado, calculada a partir do retângulo de acessibilidade e das dimensões da referência. Mantidos limiar de 0,96, unicidade visual e por acessibilidade, conferência monetária e clique único. Interrompe se a região não estiver visível, não houver alvo único ou a posição mudar. Hipótese de layout lateral direito precisa de teste presencial. Sem salvamento ou protocolo.
+
+## Salvamento de minuta (v0.8.12)
+Registrada a validação do preenchimento e aplicação do valor da CDA pelo responsável. A aba Calibrar imagens tem novo alvo Botão Salvar (salvar.png); capture apenas o botão genérico. O botão Preencher e salvar minuta (linha selecionada) executa o fluxo validado, tenta Ctrl+Home e rolagem ascendente limitada, identifica a imagem e exige um botão acessível de nome Salvar na posição correspondente antes de enviar um clique único. O modo de teste sem salvar permanece disponível. O log confirma somente o envio do clique, não a persistência da minuta. Confira o resultado e a identidade/valor no sistema. Nenhum protocolo é enviado. Teste presencial da nova etapa pendente.
