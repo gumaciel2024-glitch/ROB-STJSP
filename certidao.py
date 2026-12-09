@@ -137,6 +137,9 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     destination=folder/filename
     if destination.exists():
         raise RuntimeError("certidão: arquivo já existe; não será sobrescrito.")
+    # Snapshot before requesting the PDF, not after the browser may download it.
+    from salvamento_pdf import observar_downloads
+    downloads=observar_downloads(expected,destination)
     check()
     if not actions.is_enabled():
         raise RuntimeError("certidão: menu de ações indisponível.")
@@ -360,14 +363,20 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if len(candidates)>1:
             raise RuntimeError("certidão: mais de um diálogo de salvamento associado ao Edge.")
         return candidates[0] if candidates else None
+    if downloads.concluir():
+        log("certidão: PDF baixado automaticamente, conferido e salvo na pasta Sem relacionamento.")
+        return True
     if find_dialog() is not None:
         raise RuntimeError("certidão: já existe um diálogo de salvamento antes do Ctrl+S.")
     pg.hotkey("ctrl","s")
     log("certidão: Ctrl+S enviado.")
     dialog=None
-    for attempt in range(60):
+    for attempt in range(100):
         if stop.wait(.25):
             raise RuntimeError("certidão: interrompida.")
+        if downloads.concluir():
+            log("certidão: PDF baixado automaticamente, conferido e salvo na pasta Sem relacionamento.")
+            return True
         dialog=find_dialog()
         if dialog is not None:
             break
@@ -377,7 +386,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             buttons=[]
             for item in active.descendants(control_type="Button"):
                 try:
-                    if item.is_visible() and item.is_enabled() and norm(item.window_text()) in ("salvar","save","salvar como","save as","salvar pdf","save pdf","salvar uma copia","save a copy"):
+                    if item.is_visible() and item.is_enabled() and norm(item.window_text()) in ("salvar","save","salvar como","save as","salvar pdf","save pdf","salvar uma copia","save a copy","baixar","download","baixar pdf","download pdf","salvar uma copia do pdf","save a copy of the pdf"):
                         buttons.append(item)
                 except Exception:
                     continue
@@ -387,7 +396,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
             else:
                 log("certidão: botão Salvar do visualizador não identificado unicamente.")
     if dialog is None:
-        raise RuntimeError("certidão: Ctrl+S enviado, mas nenhum diálogo de salvamento associado ao PDF foi encontrado.")
+        raise RuntimeError("certidão: nenhum diálogo de salvamento nem novo PDF correspondente encontrado em Downloads.")
     dialog_hwnd=dialog.handle
     if u.GetForegroundWindow()!=dialog_hwnd:
         dialog.set_focus()
@@ -409,7 +418,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
     saves[0].click_input()
     log("certidão: clique em Salvar enviado; verificando arquivo no destino.")
-    for _ in range(40):
+    for _ in range(80):
         if stop.wait(.25):
             raise RuntimeError("certidão: interrompida.")
         if destination.is_file():
