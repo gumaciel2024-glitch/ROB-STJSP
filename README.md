@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.13
+# ROB-STJSP — v0.8.14
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -75,3 +75,6 @@ Registrada a validação do preenchimento e aplicação do valor da CDA pelo res
 
 ## Fluxo único (v0.8.13)
 O botão Iniciar teste: preencher e salvar minuta executa todo o fluxo de uma linha selecionada, incluindo aplicação da CDA, retorno ao topo com Ctrl+Home e rolagem ascendente rápida e clique único em Salvar. Não há confirmação intermediária de dados. A referência salvar.png é obrigatória. Mantidas validações automáticas, interrupção em ambiguidades e ausência de protocolo. O clique não comprova persistência; teste presencial pendente. A calibração e importação de imagens continuam com as verificações de privacidade existentes.
+
+## Aviso cadastral (v0.8.14)
+Após o clique de inclusão, o motor monitora por dez tentativas a mensagem específica de situação cadastral irregular/inativa na Receita Federal, usando acessibilidade. Se identificada, fecha apenas seu botão OK unívoco e procura uma linha acessível da grade que contenha exatamente o nome e o documento da planilha. Prossegue somente se houver uma correspondência única; caso contrário interrompe sem salvar. Se a mensagem não for identificada, mantém o fluxo anterior. A estrutura de acessibilidade do aviso e da grade precisa de teste presencial. Não exige nova imagem nem bibliotecas. Nenhum protocolo automatizado.
