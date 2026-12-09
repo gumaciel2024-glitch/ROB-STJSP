@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.24
+# ROB-STJSP — v0.8.25
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -108,3 +108,6 @@ A identificação da linha usa o CPF/CNPJ único, sem exigir igualdade do nome e
 
 ## Transição rápida e diagnóstico da grade (v0.8.24)
 Após aplicar a CDA, reduzida a pausa de 1 s para 0,3 s e a busca do aviso solidário de dez para três tentativas. Após fechar o aviso, o cursor é movido para a área de conteúdo antes de Ctrl+End e rolagem intensa. Ampliados os tipos acessíveis dos indicadores. A leitura 0/0 é registrada mesmo quando o menu não é encontrado; nesse caso interrompe sem clicar em alvo ambíguo. Mantidos os fluxos de certidão e minuta e a ausência de protocolo. A leitura e o clique ainda dependem da acessibilidade do Edge; teste presencial pendente.
+
+## Foco do menu de certidão (v0.8.25)
+O registro da versão anterior confirmou leitura 0/0 e envio do clique no menu. Após esse clique, a rotina usa uma espera cancelável e admite o foco na janela original ou em janela pertencente ao mesmo proprietário raiz, em vez de exigir o título SISBAJUD durante a abertura do menu. Procura a opção exata de geração e verifica o foco antes de selecionar. Intensificada a rolagem inicial para 200 unidades. Mantidos critérios 0/0, destino local Sem relacionamento, prevenção de sobrescrita e fluxo normal de minuta. A hipótese de mudança de foco e o salvamento PDF ainda exigem teste presencial.
