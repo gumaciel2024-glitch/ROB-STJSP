@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.23 — 2026-12-09
+- Removida exigência de nome idêntico na grade, mantendo identificação única por documento.
+- Ampliados tipos acessíveis de cabeçalhos e menu de ações; acrescentados logs de leitura 0/0 e clique nos três pontos.
+- Refinado tema escuro com dourado discreto; referência externa indisponível.
+- Mantidos fluxos anteriores, imagens e dependências; teste presencial pendente.
+
 ## 0.8.22 — 2026-12-09
 - Interface Windows redesenhada com tema escuro, grafite e amarelo.
 - Cabeçalho próprio, navegação destacada, botões principais amarelos e indicadores da planilha.
