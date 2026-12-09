@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.29
+# ROB-STJSP — v0.8.30
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -123,3 +123,6 @@ O visualizador pode ser reconhecido também pelo cabeçalho genérico da certid�
 
 ## Foco do PDF (v0.8.29)
 A abertura da certidão está validada pelo operador. A rotina posterior admite nova janela Edge, refina escalas de reconhecimento do título, ativa o documento pelo título visual quando encontrado e envia Ctrl+S. Se a mesma janela permanecer ativa, repete o atalho uma vez. A validação do diálogo usa o processo do visualizador PDF, não apenas o processo da janela inicial. Mantidos destino local Sem relacionamento, nome CNJ e conferência do arquivo. Teste presencial pendente.
+
+## Diálogo de salvamento (v0.8.30)
+O registro da versão anterior confirmou reconhecimento do cabeçalho e envio de Ctrl+S, mas não localização do diálogo. A busca agora examina janelas visíveis associadas ao visualizador, inclusive fora do primeiro plano, e exige campo Nome e botão Salvar únicos. Aceita títulos Salvar, Salvar como e equivalentes em inglês. Se nenhum diálogo aparecer, tenta uma vez o botão Salvar do visualizador quando identificado unicamente. Ativa o diálogo e mantém o preenchimento do caminho absoluto `Sem relacionamento/<número CNJ>.pdf` dentro da aplicação, sem sobrescrever arquivos. Preservadas as etapas anteriores. Teste presencial pendente; se o navegador salvar diretamente em Downloads sem diálogo, esta versão não transfere arquivos automaticamente.
