@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.30
+# ROB-STJSP — v0.8.31
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -126,3 +126,6 @@ A abertura da certidão está validada pelo operador. A rotina posterior admite 
 
 ## Diálogo de salvamento (v0.8.30)
 O registro da versão anterior confirmou reconhecimento do cabeçalho e envio de Ctrl+S, mas não localização do diálogo. A busca agora examina janelas visíveis associadas ao visualizador, inclusive fora do primeiro plano, e exige campo Nome e botão Salvar únicos. Aceita títulos Salvar, Salvar como e equivalentes em inglês. Se nenhum diálogo aparecer, tenta uma vez o botão Salvar do visualizador quando identificado unicamente. Ativa o diálogo e mantém o preenchimento do caminho absoluto `Sem relacionamento/<número CNJ>.pdf` dentro da aplicação, sem sobrescrever arquivos. Preservadas as etapas anteriores. Teste presencial pendente; se o navegador salvar diretamente em Downloads sem diálogo, esta versão não transfere arquivos automaticamente.
+
+## Download direto da certidão (v0.8.31)
+Execute INSTALAR.bat novamente para instalar pypdf. A rotina observa Downloads do Windows e diretórios de download configurados nos perfis Edge locais, a partir de antes da geração. Caso não haja diálogo, busca somente PDFs novos e estáveis, valida o título da certidão e CPF/CNPJ do executado no conteúdo e copia o único arquivo correspondente para Sem relacionamento com nome CNJ, sem sobrescrever nem excluir o original. Também reconhece controles Baixar/Download do visualizador. Mantida a rotina Salvar como. Não há transferência de dados para serviços externos. Limitações: PDF sem texto extraível, pasta não identificada, múltiplos candidatos ou ausência de download interrompem o fluxo; teste presencial pendente.
