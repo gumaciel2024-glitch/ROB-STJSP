@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.32
+# ROB-STJSP — v0.8.33
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -132,3 +132,6 @@ Execute INSTALAR.bat novamente para instalar pypdf. A rotina observa Downloads d
 
 ## Clique direto no disquete (v0.8.32)
 Depois de confirmar o visualizador PDF, procura o ícone de disquete fornecido pelo operador na parte superior da janela, com reconhecimento em múltiplas escalas e conferência de posição antes do clique. Como alternativa, usa um botão Salvar acessível e único na barra superior. Não envia Ctrl+S. Mantém a observação de download direto e o fluxo Salvar como, com destino Sem relacionamento e número CNJ. Sem novas dependências ou calibrações. Teste presencial pendente.
+
+## Destino local da certidão (v0.8.33)
+A janela nativa Salvar como é identificada independentemente da descoberta inicial dos controles. O robô localiza o campo Nome pelo rótulo ou identificador do controle; se necessário, tenta Alt+N e confirma o foco no campo Edit. Substitui o nome temporário pelo caminho absoluto da pasta Sem relacionamento ao lado do código do robô, seguido do número CNJ e extensão .pdf. Confere o conteúdo do campo antes de clicar em Salvar. Mantém a prevenção de sobrescrita e a verificação do PDF. Teste presencial pendente.
