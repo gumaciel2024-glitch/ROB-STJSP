@@ -100,13 +100,17 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     wait(.30)
     # Complete the initial descent before querying the accessibility tree.
     # Avoid repeated full-tree scans interleaved with small scroll steps.
-    for step in range(4):
+    for step in range(6):
         check()
         result,reason=locate()
         if result is not None:
             break
         log(f"grade: tentativa {step+1}: {reason}")
-        if step<3:
+        if step<5:
+            # The header can be visible while the identification row is below
+            # the viewport. Continue descending before repeating the query.
+            check()
+            pg.scroll(-12, _pause=False)
             wait(.35)
     else:
         raise RuntimeError("certidão: leitura inconclusiva; "+reason+". Nenhuma rotina de salvamento acionada.")
