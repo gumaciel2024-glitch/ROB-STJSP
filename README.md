@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.23
+# ROB-STJSP — v0.8.24
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -105,3 +105,6 @@ Tema escuro inspirado na linguagem visual de aplicativos financeiros, com identi
 
 ## Leitura da grade e tema visual (v0.8.23)
 A identificação da linha usa o CPF/CNPJ único, sem exigir igualdade do nome exibido com a planilha. Ampliados os tipos acessíveis de cabeçalho, documento e menu de ações, e acrescentados logs dos indicadores antes da busca do menu e do clique nos três pontos. Mantidos os critérios 0/0 para certidão, outros valores para minuta e interrupção em leitura inconclusiva. Tema escuro refinado com grafite azulado e dourado discreto. A referência visual externa não estava acessível; adaptação aproximada. Teste presencial pendente.
+
+## Transição rápida e diagnóstico da grade (v0.8.24)
+Após aplicar a CDA, reduzida a pausa de 1 s para 0,3 s e a busca do aviso solidário de dez para três tentativas. Após fechar o aviso, o cursor é movido para a área de conteúdo antes de Ctrl+End e rolagem intensa. Ampliados os tipos acessíveis dos indicadores. A leitura 0/0 é registrada mesmo quando o menu não é encontrado; nesse caso interrompe sem clicar em alvo ambíguo. Mantidos os fluxos de certidão e minuta e a ausência de protocolo. A leitura e o clique ainda dependem da acessibilidade do Edge; teste presencial pendente.
