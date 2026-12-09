@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 0.8.27 — 2026-12-09
+- Acrescentada localização visual da opção de geração de certidão a partir de recorte genérico fornecido pelo operador.
+- Busca regional em múltiplas escalas, com verificação de unicidade, posição e foco antes do clique.
+- Mantida alternativa por acessibilidade e preservadas etapas já validadas e salvamento PDF.
+- Sem novas dependências ou calibração obrigatória. Teste presencial pendente.
+
 ## 0.8.26 — 2026-12-09
 - Reconhecida opção de certidão com texto completo ou truncado e controles de texto acessível.
 - Tratadas representações sobrepostas da mesma opção.
