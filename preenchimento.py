@@ -357,9 +357,27 @@ def preencher(refs, values, ctx, stop, log):
                     raise RuntimeError("aviso: OK não identificado unicamente no aviso.")
                 check()
                 buttons[0].click_input()
-                log("aviso: OK enviado; registro interrompido para conferência cadastral, sem salvar.")
-                wait(.3)
-                raise RuntimeError("Documento com situação cadastral irregular/inativa; registro não salvo.")
+                log("aviso: OK enviado; verificando inclusão efetiva do executado.")
+                expected_doc=digits(values[4])
+                expected_name=norm(values[3])
+                for _ in range(10):
+                    wait(.3)
+                    rows=[]
+                    for row in window.descendants():
+                        try:
+                            if row.element_info.control_type not in ("DataItem","ListItem") or not row.is_visible():
+                                continue
+                            texts=[row.window_text()]+[item.window_text() for item in row.descendants(control_type="Text") if item.is_visible()]
+                            if any(digits(t)==expected_doc for t in texts) and any(norm(t)==expected_name for t in texts):
+                                rows.append(row)
+                        except Exception:
+                            continue
+                    if len(rows)==1:
+                        log("aviso: executado identificado na grade por nome e documento; prosseguindo.")
+                        return
+                    if len(rows)>1:
+                        raise RuntimeError("aviso: identificação ambígua na grade; registro não salvo.")
+                raise RuntimeError("aviso: inclusão não confirmada após OK; registro não salvo.")
             wait(.3)
         log("aviso: mensagem específica não identificada.")
     def salvar_minuta():
