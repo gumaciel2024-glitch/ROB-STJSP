@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.19 — 2026-12-09
+- Corrigida leitura da grade após rolagem usando posição dos cabeçalhos e identificação da linha, sem depender exclusivamente de DataItem.
+- Indicadores 0/0 encaminham para certidão; qualquer valor não zero encaminha para salvamento da minuta.
+- Menu Ações exigido apenas no caso 0/0.
+- Adicionados diagnósticos de leitura e novas tentativas sem rolagem repetitiva.
+- Mantidas imagens, dependências, ausência de protocolo e interrupção se leitura inconclusiva. Teste presencial pendente.
+
 ## 0.8.18 — 2026-12-09
 - Aumentada intensidade inicial da rolagem de 60 para 150 unidades e complementar de 40 para 100.
 - Removida pausa automática apenas nos comandos de descida; espera explícita de 0,10 s.
