@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.31 — 2026-12-09
+- Incluída alternativa para download direto, com observação de arquivos novos e validação do conteúdo da certidão e CPF/CNPJ.
+- Copia o PDF correspondente para Sem relacionamento com nome CNJ, sem sobrescrever ou excluir o original.
+- Ampliado reconhecimento de controles Baixar/Download.
+- Adicionada dependência pypdf; executar INSTALAR.bat novamente.
+- Preservadas etapas anteriores e rotina Salvar como; teste presencial pendente.
+
 ## 0.8.30 — 2026-12-09
 - Reconhecimento do cabeçalho e envio de Ctrl+S confirmados no registro do operador.
 - Busca ampliada para diálogos associados ao PDF, inclusive fora do primeiro plano, com validação dos controles de salvamento.
