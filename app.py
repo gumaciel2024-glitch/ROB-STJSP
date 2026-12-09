@@ -68,7 +68,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.31")
+    root.title("ROB-STJSP | 0.8.32")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
