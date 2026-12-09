@@ -158,6 +158,9 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     log("certidão: clique nos três pontos enviado.")
     menu_pause(.20)
     label="gerar certidao de impossibilidade de protocolo"
+    def matches_option(value):
+        value=norm(value).rstrip("…").rstrip(".").strip()
+        return value==label or (value.startswith("gerar certidao de impossibilidade de protoc") and label.startswith(value))
     options=[]
     for _ in range(20):
         hwnd=menu_context()
@@ -169,14 +172,14 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         seen=set()
         for item in (element for scope in scopes for element in scope.descendants()):
             try:
-                if item.element_info.control_type not in ("MenuItem","Button","ListItem","Hyperlink") or not item.is_visible() or not item.is_enabled():
+                if item.element_info.control_type not in ("MenuItem","Button","ListItem","Hyperlink","Text","Custom","Group") or not item.is_visible() or not item.is_enabled():
                     continue
                 names=[item.window_text(),item.element_info.name]
                 try:
                     names.append(item.element_info.element.CurrentHelpText)
                 except Exception:
                     pass
-                if any(norm(n)==label for n in names):
+                if any(matches_option(n) for n in names):
                     rect=item.rectangle()
                     key=(rect.left,rect.top,rect.right,rect.bottom)
                     if key not in seen:
@@ -184,8 +187,15 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
                         options.append(item)
             except Exception:
                 continue
+        # Chromium can expose the same menu entry as a parent and its text.
+        # Accept only overlapping representations of a single visible target.
         if len(options)>1:
-            raise RuntimeError("certidão: opção de geração ambígua.")
+            rects=[item.rectangle() for item in options]
+            if max(r.left for r in rects)<min(r.right for r in rects) and max(r.top for r in rects)<min(r.bottom for r in rects):
+                options.sort(key=lambda item: (item.element_info.control_type not in ("MenuItem","Button","ListItem","Hyperlink"), (item.rectangle().right-item.rectangle().left)*(item.rectangle().bottom-item.rectangle().top)))
+                options=options[:1]
+            else:
+                raise RuntimeError("certidão: opção de geração ambígua.")
         if options:
             break
         menu_pause(.15)
@@ -198,11 +208,24 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     log("certidão: geração solicitada; aguardando visualizador PDF.")
     # A new Edge tab can change the window title. Only save an explicitly
     # identified PDF viewer; never Ctrl+S on the SISBAJUD HTML page.
-    import time
-    for _ in range(30):
+    u.GetWindowThreadProcessId.argtypes=[wintypes.HWND,ctypes.POINTER(wintypes.DWORD)]
+    u.GetWindowThreadProcessId.restype=wintypes.DWORD
+    def pid(hwnd):
+        value=wintypes.DWORD()
+        u.GetWindowThreadProcessId(hwnd,ctypes.byref(value))
+        return value.value
+    browser_pid=pid(ctx[0])
+    def active_window():
+        hwnd=u.GetForegroundWindow()
+        if not hwnd or not browser_pid or pid(hwnd)!=browser_pid:
+            return None,None
+        return hwnd,desktop.window(handle=hwnd).wrapper_object()
+    for _ in range(50):
         if stop.wait(.3):
             raise RuntimeError("certidão: interrompida.")
-        active=desktop.get_active()
+        pdf_hwnd,active=active_window()
+        if active is None:
+            continue
         title=active.window_text().casefold()
         if "edge" in title and ".pdf" in title:
             break
@@ -215,27 +238,30 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
                 pass
     else:
         raise RuntimeError("certidão: visualizador PDF não confirmado; salvamento não acionado.")
-    if stop.is_set():
-        raise RuntimeError("certidão: interrompida.")
+    if stop.is_set() or u.GetForegroundWindow()!=pdf_hwnd:
+        raise RuntimeError("certidão: foco do PDF alterado.")
+    log("certidão: visualizador PDF confirmado.")
     pg.hotkey("ctrl","s")
     log("certidão: Ctrl+S enviado.")
     for _ in range(30):
         if stop.wait(.2):
             raise RuntimeError("certidão: interrompida.")
-        dialog=desktop.get_active()
-        if norm(dialog.window_text()) in ("salvar como","save as"):
+        dialog_hwnd,dialog=active_window()
+        if dialog is not None and norm(dialog.window_text()) in ("salvar como","save as"):
             break
     else:
         raise RuntimeError("certidão: diálogo Salvar como não localizado.")
     edits=[e for e in dialog.descendants(control_type="Edit") if e.is_visible() and e.is_enabled() and norm(e.window_text()).replace("&","") in ("nome","nome do arquivo","file name","name")]
     if len(edits)!=1:
         raise RuntimeError("certidão: campo Nome do arquivo não identificado.")
+    if u.GetForegroundWindow()!=dialog_hwnd or stop.is_set():
+        raise RuntimeError("certidão: foco do diálogo alterado.")
     edits[0].set_edit_text(str(destination))
     if edits[0].get_value()!=str(destination):
         raise RuntimeError("certidão: caminho do arquivo não conferido no diálogo.")
     log("certidão: caminho completo preenchido e conferido.")
     saves=[b for b in dialog.descendants(control_type="Button") if b.is_visible() and b.is_enabled() and norm(b.window_text()).replace("&","") in ("salvar","save")]
-    if len(saves)!=1 or stop.is_set() or destination.exists():
+    if len(saves)!=1 or stop.is_set() or destination.exists() or u.GetForegroundWindow()!=dialog_hwnd:
         raise RuntimeError("certidão: salvamento não autorizado por estado ambíguo.")
     saves[0].click_input()
     for _ in range(40):
