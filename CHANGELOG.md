@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.16 — 2026-12-09
+- Adicionada leitura dos indicadores Relacionamentos e Atingidas da linha do executado após aplicação da CDA.
+- Para 0/0, implementada geração de certidão de impossibilidade de protocolo e tentativa de salvamento PDF por Ctrl+S em Sem relacionamento/, usando número do processo como nome.
+- Mantido fluxo de salvamento de minuta nos demais casos; sem protocolo.
+- Adicionada prevenção de sobrescrita e exclusão de certidões do Git.
+- Teste presencial da acessibilidade da grade, menu e visualizador PDF pendente.
+
 ## 0.8.15 — 2026-12-09
 - Registrado sucesso do clique OK do aviso cadastral pelo operador.
 - Generalizado tratamento dos dois avisos específicos e removida checagem adicional da grade após aviso cadastral.
