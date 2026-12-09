@@ -26,7 +26,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.12")
+    root.title("ROB-STJSP | 0.8.13")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -196,7 +196,7 @@ def main():
             messagebox.showerror("Importação",str(exc))
     ttk.Button(cal,text="Importar calibrações ZIP",command=import_refs).grid(row=len(TARGETS)+2,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
-    def run_fill(salvar=False):
+    def run_fill():
         if busy:
             return
         choice=table.selection()
@@ -207,9 +207,7 @@ def main():
         if errors:
             messagebox.showerror("Planilha","Corrija os erros da linha selecionada.")
             return
-        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar")
-        if salvar:
-            needed+=("salvar",)
+        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar","salvar")
         missing=[key for key in needed if not path(key).is_file()]
         if missing:
             messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
@@ -223,8 +221,8 @@ def main():
             logs=[]
             def worker():
                 try:
-                    preencher(refs,values,ctx,stop,logs.append,salvar=salvar)
-                    logs.append("Fim da execução. Nenhum protocolo enviado." if salvar else "Fim do teste. Nenhuma minuta salva ou protocolada.")
+                    preencher(refs,values,ctx,stop,logs.append)
+                    logs.append("Fim da execução. Salvamento solicitado; nenhum protocolo enviado.")
                 except Exception as exc:
                     logs.append("Interrompido: "+str(exc))
             t=threading.Thread(target=worker,daemon=True)
@@ -273,9 +271,8 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Preenchimento de uma linha válida; salvamento opcional, sem protocolo.").pack(anchor="w")
-    ttk.Button(test,text="Iniciar teste de preenchimento (linha selecionada)",command=run_fill).pack(anchor="w",pady=8)
-    ttk.Button(test,text="Preencher e salvar minuta (linha selecionada)",command=lambda:run_fill(True)).pack(anchor="w",pady=4)
+    ttk.Label(test,text="Login manual no Edge. Preenchimento e salvamento automático de uma linha válida, sem protocolo.").pack(anchor="w")
+    ttk.Button(test,text="Iniciar teste: preencher e salvar minuta",command=run_fill).pack(anchor="w",pady=8)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
     output=tk.Text(test,height=8,wrap="word",state="disabled")
     output.pack(fill="x",pady=8)
