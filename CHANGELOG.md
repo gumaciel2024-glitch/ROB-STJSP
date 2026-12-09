@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.13 — 2026-12-09
+- Unificado o teste de preenchimento e salvamento; removida opção de executar o fluxo completo sem salvar.
+- Retorno ao topo e clique em Salvar executados automaticamente após aplicação da CDA.
+- Acelerada a rolagem ascendente e mantida identificação visual e por acessibilidade.
+- Referência salvar.png obrigatória; sem confirmações intermediárias de dados ou protocolo.
+- Teste presencial e confirmação da persistência pendentes.
+
 ## 0.8.12 — 2026-12-09
 - Registrada validação do preenchimento integral e aplicação da CDA.
 - Adicionado modo opcional Preencher e salvar minuta, com retorno ao topo, identificação visual e por acessibilidade do botão Salvar, e clique único.
