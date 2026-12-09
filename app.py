@@ -26,7 +26,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.15")
+    root.title("ROB-STJSP | 0.8.16")
     root.geometry("1200x650")
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -221,8 +221,8 @@ def main():
             logs=[]
             def worker():
                 try:
-                    preencher(refs,values,ctx,stop,logs.append)
-                    logs.append("Fim da execução. Salvamento solicitado; nenhum protocolo enviado.")
+                    outcome=preencher(refs,values,ctx,stop,logs.append)
+                    logs.append("Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada." if outcome=="certidao" else "Fim da execução. Salvamento solicitado; nenhum protocolo enviado.")
                 except Exception as exc:
                     logs.append("Interrompido: "+str(exc))
             t=threading.Thread(target=worker,daemon=True)
