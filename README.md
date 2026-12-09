@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.28
+# ROB-STJSP — v0.8.29
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -120,3 +120,6 @@ Após leitura 0/0 e clique nos três pontos, procura a opção de certidão por 
 
 ## Salvamento da certidão (v0.8.28)
 O visualizador pode ser reconhecido também pelo cabeçalho genérico da certidão, sem dados processuais na referência visual. Após confirmar o PDF, envia Ctrl+S, aguarda o diálogo Salvar como e identifica o campo Nome também por identificadores nativos do Windows. Preenche o caminho absoluto da pasta Sem relacionamento ao lado de app.py, com nome CNJ, confere o valor e verifica a existência e assinatura PDF do arquivo. Preservadas as etapas anteriores e a prevenção de sobrescrita. Teste presencial pendente.
+
+## Foco do PDF (v0.8.29)
+A abertura da certidão está validada pelo operador. A rotina posterior admite nova janela Edge, refina escalas de reconhecimento do título, ativa o documento pelo título visual quando encontrado e envia Ctrl+S. Se a mesma janela permanecer ativa, repete o atalho uma vez. A validação do diálogo usa o processo do visualizador PDF, não apenas o processo da janela inicial. Mantidos destino local Sem relacionamento, nome CNJ e conferência do arquivo. Teste presencial pendente.
