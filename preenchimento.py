@@ -325,6 +325,43 @@ def preencher(refs, values, ctx, stop, log):
         button.click_input()
         log("aplicar: clique enviado")
         wait(1.0)
+    def tratar_aviso_documento():
+        # Only dismiss the precise informational message, never other alerts.
+        phrase="o cpf/cnpj informado não está com situação cadastral regular/ativo na receita federal."
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(s):
+            return " ".join(str(s).casefold().split()).rstrip(".")
+        def alert():
+            check()
+            return [i for i in window.descendants(control_type="Text")
+                    if i.is_visible() and norm(i.window_text())==norm(phrase)]
+        for _ in range(10):
+            check()
+            matches=alert()
+            if len(matches)>1:
+                raise RuntimeError("aviso: mensagem ambígua; nenhum clique enviado.")
+            if matches:
+                log("aviso: situação cadastral irregular/inativa na Receita Federal.")
+                # Require the OK button within the same notification container.
+                parent=matches[0].parent()
+                buttons=[]
+                for _ in range(3):
+                    if parent is None or parent.element_info.control_type in ("Document","Window","Pane"):
+                        break
+                    buttons=[b for b in parent.descendants(control_type="Button")
+                             if b.is_visible() and b.is_enabled() and norm(b.window_text())=="ok"]
+                    if buttons:
+                        break
+                    parent=parent.parent()
+                if len(buttons)!=1:
+                    raise RuntimeError("aviso: OK não identificado unicamente no aviso.")
+                check()
+                buttons[0].click_input()
+                log("aviso: OK enviado; registro interrompido para conferência cadastral, sem salvar.")
+                wait(.3)
+                raise RuntimeError("Documento com situação cadastral irregular/inativa; registro não salvo.")
+            wait(.3)
+        log("aviso: mensagem específica não identificada.")
     def salvar_minuta():
         check()
         log("salvar: retornando ao topo da página")
@@ -393,6 +430,7 @@ def preencher(refs, values, ctx, stop, log):
     log("incluir: procurando botão azul de inclusão")
     click("incluir")
     wait(1.0)
+    tratar_aviso_documento()
     log("Inclusão solicitada; iniciando preenchimento da CDA")
     conferir_valor,campo_valor=valor_field(parse_money(values[5]))
     log("aplicar: procurando botão azul de aplicação do valor")
