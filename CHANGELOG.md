@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.8.18 — 2026-12-09
+- Aumentada intensidade inicial da rolagem de 60 para 150 unidades e complementar de 40 para 100.
+- Removida pausa automática apenas nos comandos de descida; espera explícita de 0,10 s.
+- Preservadas verificações e demais funcionalidades; desempenho presencial pendente.
+
 ## 0.8.17 — 2026-12-09
 - Acelerada a rolagem descendente após aplicação da CDA, antes da leitura da grade.
 - Reduzidas consultas repetidas à acessibilidade e pausas entre movimentos.
