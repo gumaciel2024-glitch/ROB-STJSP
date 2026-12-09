@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.8.12 — 2026-12-09
+- Registrada validação do preenchimento integral e aplicação da CDA.
+- Adicionado modo opcional Preencher e salvar minuta, com retorno ao topo, identificação visual e por acessibilidade do botão Salvar, e clique único.
+- Adicionado alvo salvar.png à calibração, importação ZIP e verificação de referências.
+- Preservado modo de teste sem salvar; nenhum protocolo automatizado.
+- Resultado do salvamento exige conferência humana; teste presencial pendente.
+
 ## 0.8.11 — 2026-12-04
 - Identificada causa da interrupção pelo log: múltiplos alvos compatíveis com aplicar.png.
 - Busca restrita dinamicamente à região lateral direita do campo da CDA já conferido.
