@@ -3,6 +3,9 @@ Arquivos e dados processuais ficam locais.
 """
 from pathlib import Path
 import re
+import base64
+import cv2
+import numpy as np
 import ctypes
 from ctypes import wintypes
 import unicodedata
@@ -154,6 +157,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     def menu_pause(seconds):
         if stop.wait(seconds):
             raise RuntimeError("certidão: interrompida.")
+    actions_rect=actions.rectangle()
     actions.click_input()
     log("certidão: clique nos três pontos enviado.")
     menu_pause(.20)
@@ -161,12 +165,54 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     def matches_option(value):
         value=norm(value).rstrip("…").rstrip(".").strip()
         return value==label or (value.startswith("gerar certidao de impossibilidade de protoc") and label.startswith(value))
+    # Generic menu label crop supplied by the operator (no case data).
+    template=cv2.imdecode(np.frombuffer(base64.b64decode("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"),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    def visual_option():
+        if template is None:
+            raise RuntimeError("certidão: referência visual inválida.")
+        w,h=ctx[1]
+        left=max(0,actions_rect.left-650)
+        top=max(0,actions_rect.top-280)
+        right=min(w,actions_rect.right+400)
+        bottom=min(h,actions_rect.bottom+280)
+        shot=np.asarray(pg.screenshot(region=(left,top,right-left,bottom-top)).convert("L"))
+        hits=[]
+        for scale in (.8,.9,1,1.1,1.25,1.5):
+            ref=cv2.resize(template,None,fx=scale,fy=scale,interpolation=cv2.INTER_LINEAR)
+            rh,rw=ref.shape
+            if rh>shot.shape[0] or rw>shot.shape[1]:
+                continue
+            scores=cv2.matchTemplate(shot,ref,cv2.TM_CCOEFF_NORMED)
+            while True:
+                _,score,_,(x,y)=cv2.minMaxLoc(scores)
+                if score<.88:
+                    break
+                hits.append((score,left+x+rw//2,top+y+rh//2))
+                scores[max(0,y-rh):y+rh+1,max(0,x-rw):x+rw+1]=-1
+                if len(hits)>25:
+                    raise RuntimeError("certidão: referência visual ambígua.")
+        if not hits:
+            return None
+        hits.sort(reverse=True)
+        best=hits[0]
+        if any(abs(x-best[1])>35 or abs(y-best[2])>12 for _,x,y in hits):
+            raise RuntimeError("certidão: mais de uma opção visual encontrada.")
+        return best[1:]
     options=[]
+    visual_clicked=False
     for _ in range(20):
         hwnd=menu_context()
         if hwnd is None:
             menu_pause(.15)
             continue
+        point=visual_option()
+        if point is not None:
+            if menu_context()!=hwnd or visual_option()!=point:
+                raise RuntimeError("certidão: alvo visual mudou.")
+            pg.click(*point)
+            log("certidão: opção de geração localizada e clicada por imagem.")
+            visual_clicked=True
+            break
         options=[]
         scopes=[window] if hwnd==ctx[0] else [desktop.window(handle=hwnd),window]
         seen=set()
@@ -199,12 +245,13 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         if options:
             break
         menu_pause(.15)
-    if len(options)!=1:
-        raise RuntimeError("certidão: opção de geração não identificada unicamente; verifique o texto acessível do menu.")
-    log("certidão: opção de geração localizada.")
-    if menu_context()!=hwnd:
-        raise RuntimeError("certidão: foco mudou antes da seleção da opção.")
-    options[0].click_input()
+    if not visual_clicked:
+        if len(options)!=1:
+            raise RuntimeError("certidão: opção de geração não localizada por imagem nem acessibilidade.")
+        log("certidão: opção de geração localizada por acessibilidade.")
+        if menu_context()!=hwnd:
+            raise RuntimeError("certidão: foco mudou antes da seleção da opção.")
+        options[0].click_input()
     log("certidão: geração solicitada; aguardando visualizador PDF.")
     # A new Edge tab can change the window title. Only save an explicitly
     # identified PDF viewer; never Ctrl+S on the SISBAJUD HTML page.
