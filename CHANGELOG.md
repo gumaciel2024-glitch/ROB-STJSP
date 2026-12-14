@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.46 — 2026-12-14
+- Após salvar a certidão Sem relacionamento, conferir conteúdo (tipo e CPF/CNPJ), identificar a nova aba do PDF, fechar com Ctrl+W, confirmar a aba original e reutilizar a navegação menu de três listras > Minuta > + Nova já validada na rotina Com relacionamento. A execução sequencial prossegue para a próxima linha em ambas as rotinas. Mantida pausa por Nome divergente, linha inválida, duplicidade ou falha. Nenhuma nova calibração: reutiliza menu_sisbajud e menu_minuta. Teste presencial da transição Sem relacionamento pendente.
+
 ### Validação da versão 0.8.45 — Com relacionamento
 - Validação informada pelo operador: rotina Com relacionamento da versão 0.8.45 aprovada, incluindo o fluxo de recibo e retorno à lista. Preservar o código aprovado. A transição após Sem relacionamento e Nome divergente permanece pendente de definição e validação. Registro baseado na aprovação do operador, sem teste independente.
 
