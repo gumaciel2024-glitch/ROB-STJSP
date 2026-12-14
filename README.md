@@ -171,3 +171,6 @@ Senha real obrigatória antes de iniciar o teste; permanece mascarada durante a 
 
 ## Identificação do diálogo de senha (v0.8.44)
 Corrigida localização do campo protegido e botão Confirmar no diálogo Protocolar: busca por controles acessíveis únicos e disposição geométrica, sem exigir ancestral comum. Adicionadas tentativas de identificação e diagnóstico de contagens, sem conteúdo de senha. Clique no campo antes da digitação Unicode; mantidas verificações de foco, identidade dos controles e clique único em Confirmar. Rotinas anteriores preservadas. Teste presencial pendente.
+
+## Validação funcional — versão 0.8.44
+Validação funcional informada pelo operador em 14/12/2026: versão 0.8.44 aprovada para as rotinas Sem relacionamento e Com relacionamento, incluindo digitação da senha de sessão e clique automático em Confirmar. Preservar o código validado. A verificação automática do resultado efetivo da protocolização, a transição entre processos e a execução sequencial permanecem pendentes. Não houve teste independente adicional.
