@@ -23,6 +23,7 @@ TARGETS = (
  ("aplicar", "Botão de aplicação do valor"), ("salvar", "Botão Salvar"),
  ("gerar_certidao", "Menu: gerar certidão"), ("titulo_certidao", "Título genérico da certidão PDF"),
  ("salvar_pdf", "Disquete do visualizador PDF"),
+ ("protocolar", "Botão Protocolar (opcional)"),
 )
 FOLDER = Path(__file__).resolve().parent / "imagens"
 
@@ -72,7 +73,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.39")
+    root.title("ROB-STJSP | 0.8.40")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -80,7 +81,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.39  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.40  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -297,14 +298,14 @@ def main():
         def action():
             ctx=contexto()
             refs={}
-            for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf") if path(k).is_file()):
+            for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf","protocolar") if path(k).is_file()):
                 with Image.open(path(key)) as im:
                     refs[key]=im.copy()
             logs=[]
             def worker():
                 try:
                     outcome=preencher(refs,values,ctx,stop,logs.append)
-                    logs.append({"certidao":"Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada.","nome_divergente":"Nome divergente. Linha ignorada; selecione o próximo processo após retornar à lista no SISBAJUD.","minuta":"Com relacionamento: salvamento da minuta solicitado; confira o resultado no SISBAJUD. Nenhum protocolo enviado."}[outcome])
+                    logs.append({"certidao":"Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada.","nome_divergente":"Nome divergente. Linha ignorada; selecione o próximo processo após retornar à lista no SISBAJUD.","aguardando_senha":"Com relacionamento: minuta salva e janela de senha aberta. Nenhuma senha inserida ou protocolização confirmada."}[outcome])
                 except Exception as exc:
                     logs.append("Interrompido: "+str(exc))
             t=threading.Thread(target=worker,daemon=True)
@@ -354,7 +355,7 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Teste de uma linha válida: certidão ou salvamento da minuta, sem protocolo.").pack(anchor="w")
+    ttk.Label(test,text="Login manual no Edge. Teste de uma linha válida: certidão ou minuta com abertura da confirmação manual de protocolo.").pack(anchor="w")
     ttk.Button(test,text="Iniciar teste: classificar e salvar",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=8)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
     ttk.Label(test,text="REGISTRO DE EXECUÇÃO",style="Accent.TLabel").pack(anchor="w",pady=(8,4))
