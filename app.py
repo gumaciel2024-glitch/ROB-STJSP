@@ -14,6 +14,7 @@ from calibracao import select_region
 from motor import contexto, procurar, clique_navegacao
 from preenchimento import preencher
 from recibo import gerar_recibo, destino_recibo
+from relatorio import Relatorio
 
 TARGETS = (
  ("nova", "+ Nova"), ("cadastro", "Título do cadastro"),
@@ -78,7 +79,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.46")
+    root.title("ROB-STJSP | 0.8.47")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -86,7 +87,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.46  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.47  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
@@ -339,6 +340,8 @@ def main():
             logs=["protocolar: senha real fornecida na aplicação; confirmação automática habilitada."]
             def worker():
                 try:
+                    relatorio=Relatorio()
+                    logs.append("Relatório Excel: "+str(relatorio.path))
                     seen=set()
                     for row,vals,errs in queue:
                         if stop.is_set():
@@ -356,9 +359,15 @@ def main():
                         if outcome=="confirmacao_enviada":
                             gerar_recibo(vals,ctx,stop,logs.append,refs)
                             logs.append(f"Linha {row}: recibo conferido e retorno concluído.")
+                            resultado=relatorio.registrar(vals[1],outcome)
+                            logs.append(f"Linha {row}: relatório atualizado — {resultado}.")
                         elif outcome=="certidao":
                             logs.append(f"Linha {row}: certidão conferida e retorno concluído.")
+                            resultado=relatorio.registrar(vals[1],outcome)
+                            logs.append(f"Linha {row}: relatório atualizado — {resultado}.")
                         elif outcome=="nome_divergente":
+                            resultado=relatorio.registrar(vals[1],outcome)
+                            logs.append(f"Linha {row}: relatório atualizado — {resultado}.")
                             logs.append(f"Linha {row}: Nome divergente. Pausa: abandono seguro da minuta ainda não validado.")
                             break
                         else:
