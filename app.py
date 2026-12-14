@@ -13,6 +13,7 @@ from planilha import HEADERS, read_sheet
 from calibracao import select_region
 from motor import contexto, procurar, clique_navegacao
 from preenchimento import preencher
+from recibo import gerar_recibo, destino_recibo
 
 TARGETS = (
  ("nova", "+ Nova"), ("cadastro", "Título do cadastro"),
@@ -24,6 +25,10 @@ TARGETS = (
  ("gerar_certidao", "Menu: gerar certidão"), ("titulo_certidao", "Título genérico da certidão PDF"),
  ("salvar_pdf", "Disquete do visualizador PDF"),
  ("protocolar", "Botão Protocolar (opcional)"),
+ ("gerar_recibo", "Botão Gerar Recibo (opcional)"),
+ ("titulo_recibo", "Título genérico do recibo PDF"),
+ ("menu_sisbajud", "Menu de três listras"),
+ ("menu_minuta", "Opção Minuta"),
 )
 FOLDER = Path(__file__).resolve().parent / "imagens"
 
@@ -73,7 +78,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.44")
+    root.title("ROB-STJSP | 0.8.45")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -81,7 +86,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.44  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.45  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
@@ -108,10 +113,19 @@ def main():
     tabs=ttk.Notebook(root)
     tabs.pack(fill="both",expand=True,padx=22,pady=12)
     sheet=ttk.Frame(tabs,padding=12)
-    cal=ttk.Frame(tabs,padding=12)
+    cal_tab=ttk.Frame(tabs,padding=12)
+    cal_canvas=tk.Canvas(cal_tab,bg=BG,highlightthickness=0)
+    cal_scroll=ttk.Scrollbar(cal_tab,orient="vertical",command=cal_canvas.yview)
+    cal_canvas.configure(yscrollcommand=cal_scroll.set)
+    cal_scroll.pack(side="right",fill="y")
+    cal_canvas.pack(side="left",fill="both",expand=True)
+    cal=ttk.Frame(cal_canvas)
+    cal_id=cal_canvas.create_window((0,0),window=cal,anchor="nw")
+    cal.bind("<Configure>",lambda e:cal_canvas.configure(scrollregion=cal_canvas.bbox("all")))
+    cal_canvas.bind("<Configure>",lambda e:cal_canvas.itemconfigure(cal_id,width=e.width))
     test=ttk.Frame(tabs,padding=12)
     tabs.add(sheet,text="Planilha")
-    tabs.add(cal,text="Calibrar imagens")
+    tabs.add(cal_tab,text="Calibrar imagens")
     tabs.add(test,text="Iniciar testes")
     def path(key):
         return FOLDER/(key+".png")
@@ -149,7 +163,7 @@ def main():
         if busy:
             return
         def action():
-            if key in ("titulo_certidao","salvar_pdf"):
+            if key in ("titulo_certidao","salvar_pdf","titulo_recibo"):
                 # PDF may be displayed in an Edge tab without SISBAJUD in its title.
                 u=ctypes.windll.user32
                 u.GetForegroundWindow.restype=wintypes.HWND
@@ -289,7 +303,7 @@ def main():
             messagebox.showerror("Importação",str(exc))
     ttk.Button(cal,text="Importar calibrações ZIP",style="Primary.TButton",command=import_refs).grid(row=len(TARGETS)+2,column=0,columnspan=3,sticky="w",pady=4)
     refresh()
-    def run_fill():
+    def run_fill(sequencial=False):
         if busy:
             return
         try:
@@ -305,7 +319,7 @@ def main():
         if errors:
             messagebox.showerror("Planilha","Corrija os erros da linha selecionada.")
             return
-        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar","salvar")
+        needed=("nova","cadastro","juiz","vara","processo","natureza","exequente","documento","incluir","valor","aplicar","salvar","titulo_recibo","menu_sisbajud","menu_minuta")
         missing=[key for key in needed if not path(key).is_file()]
         if missing:
             messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
@@ -315,17 +329,41 @@ def main():
             status.set("Informe a senha para protocolar antes de iniciar.")
             senha_entry.focus_set()
             return
+        queue=[(n,values,errors)] if not sequencial else [records[k] for k in list(table.get_children())[list(table.get_children()).index(choice[0]):]]
         def action():
             ctx=contexto()
             refs={}
-            for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf","protocolar") if path(k).is_file()):
+            for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf","protocolar","gerar_recibo") if path(k).is_file()):
                 with Image.open(path(key)) as im:
                     refs[key]=im.copy()
             logs=["protocolar: senha real fornecida na aplicação; confirmação automática habilitada."]
             def worker():
                 try:
-                    outcome=preencher(refs,values,ctx,stop,logs.append,senha_protocolo=senha)
-                    logs.append({"certidao":"Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada.","nome_divergente":"Nome divergente. Linha ignorada; selecione o próximo processo após retornar à lista no SISBAJUD.","confirmacao_enviada":"Com relacionamento: confirmação enviada uma única vez; confira o resultado no SISBAJUD."}[outcome])
+                    seen=set()
+                    for row,vals,errs in queue:
+                        if stop.is_set():
+                            break
+                        if errs:
+                            logs.append(f"Linha {row}: inválida; execução interrompida.")
+                            break
+                        dest=destino_recibo(vals)
+                        if dest in seen or dest.exists() or (Path(__file__).resolve().parent/"Sem relacionamento"/dest.name).exists():
+                            logs.append(f"Linha {row}: processo repetido ou PDF já existente; não executar novamente.")
+                            break
+                        seen.add(dest)
+                        logs.append(f"Iniciando linha {row}.")
+                        outcome=preencher(refs,vals,ctx,stop,logs.append,senha_protocolo=senha)
+                        if outcome=="confirmacao_enviada":
+                            gerar_recibo(vals,ctx,stop,logs.append,refs)
+                            logs.append(f"Linha {row}: recibo conferido e retorno concluído.")
+                        elif outcome=="certidao":
+                            logs.append(f"Linha {row}: certidão salva. Pausa: retorno da rotina Sem relacionamento ainda não validado.")
+                            break
+                        elif outcome=="nome_divergente":
+                            logs.append(f"Linha {row}: Nome divergente. Pausa: abandono seguro da minuta ainda não validado.")
+                            break
+                        else:
+                            raise RuntimeError("Resultado não reconhecido.")
                 except Exception as exc:
                     logs.append("Interrompido: "+str(exc).replace(senha,"[credencial omitida]"))
             t=threading.Thread(target=worker,daemon=True)
@@ -334,7 +372,7 @@ def main():
                 if t.is_alive():
                     root.after(100,poll)
                 else:
-                    restore("Teste da linha "+str(n)+" encerrado. Consulte o registro abaixo.")
+                    restore("Execução encerrada. Consulte o registro abaixo.")
                     output.configure(state="normal")
                     output.delete("1.0","end")
                     output.insert("end","\n".join(logs))
@@ -375,8 +413,9 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Teste de uma linha válida: certidão ou minuta; senha preenchida habilita a confirmação automática.").pack(anchor="w")
-    ttk.Button(test,text="Iniciar teste: classificar e salvar",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=8)
+    ttk.Label(test,text="Login manual no Edge. Sequência a partir da linha selecionada; pausa segura em resultado inconclusivo ou Sem relacionamento.").pack(anchor="w")
+    ttk.Button(test,text="Iniciar teste de uma linha",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=4)
+    ttk.Button(test,text="Iniciar sequência a partir da linha selecionada",style="Primary.TButton",command=lambda:run_fill(True)).pack(anchor="w",pady=4)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
     ttk.Label(test,text="REGISTRO DE EXECUÇÃO",style="Accent.TLabel").pack(anchor="w",pady=(8,4))
     output=tk.Text(test,height=8,wrap="word",state="disabled",bg=PANEL,fg=FG,insertbackground=ACCENT,selectbackground=ACCENT,selectforeground=BG,relief="flat",padx=12,pady=8,font=("Consolas",10))
