@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.37 — 2026-12-14
+- Extração direta do nome na célula DataItem que contém CPF/CNPJ exato, com separadores de documento corrigidos e suporte a texto concatenado ou em linhas distintas. Mantidos limite de 75%, rolagem e rotinas posteriores; diagnóstico sem dados pessoais se leitura inconclusiva. Teste presencial pendente.
+
 ## 0.8.36 — 2026-12-14
 - Ampliada a leitura do nome do executado pela hierarquia de acessibilidade da célula vinculada ao CPF/CNPJ, incluindo nome acessível, TextPattern, HelpText e textos da coluna de identificação. Adicionado diagnóstico estrutural local sem registrar o conteúdo dos nomes/documentos. Mantidos similaridade mínima de 75%, CPF/CNPJ exato, rolagem validada e interrupção segura se leitura inconclusiva. Teste presencial pendente.
 
