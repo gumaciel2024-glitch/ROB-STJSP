@@ -150,3 +150,6 @@ Extração direta do nome na célula DataItem que contém CPF/CNPJ exato, com se
 
 ## Verificação de dependências (v0.8.38)
 Verificação de pypdf no INICIAR.bat e antes do teste da linha; INSTALAR.bat passa a verificar todas as dependências após a instalação. Execute INSTALAR.bat na pasta da versão e abra pelo INICIAR.bat para utilizar o mesmo ambiente virtual. Corrigida expressão de CPF/CNPJ na validação de downloads. Nome e indicadores 0/0 validados pelo operador na v0.8.37; clique nos três pontos e salvamento ainda pendentes de teste. Nenhuma alteração nas etapas validadas.
+
+## Validação funcional — Sem relacionamento
+Validação funcional pelo operador em 14/12/2026: versão 0.8.38 aprovada como referência da rotina Sem relacionamento. Após conferir CPF/CNPJ e similaridade nominal mínima de 75%, somente Relacionamentos=0 e Atingidas=0 acionam geração e salvamento da certidão PDF na pasta local Sem relacionamento, pelo número CNJ. Preservar esta rotina nas próximas versões. Rotina Com relacionamento e transição automática entre processos ainda pendentes. Registro de validação informado pelo operador, sem novo teste independente.
