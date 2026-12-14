@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.44 — 2026-12-14
+- Corrigida localização do campo protegido e botão Confirmar no diálogo Protocolar: busca por controles acessíveis únicos e disposição geométrica, sem exigir ancestral comum. Adicionadas tentativas de identificação e diagnóstico de contagens, sem conteúdo de senha. Clique no campo antes da digitação Unicode; mantidas verificações de foco, identidade dos controles e clique único em Confirmar. Rotinas anteriores preservadas. Teste presencial pendente.
+
 ## 0.8.43 — 2026-12-14
 - Senha real obrigatória antes de iniciar o teste; permanece mascarada durante a sessão da aplicação, pode ser limpa pelo operador e é descartada ao fechar. Não é gravada em disco, planilha, log ou GitHub, nem enviada ao clipboard. A rotina Com relacionamento digita a senha informada no campo protegido do diálogo Protocolar e clica em Confirmar uma única vez se o controle estiver habilitado. Eliminado o caminho de confirmação manual quando a senha está vazia; a execução não inicia sem senha. Mantidas as verificações de identidade, foco e interrupção em caso de falha. Sem relacionamento não utiliza a senha. A memória volátil é necessária para a digitação; não há garantia de apagamento físico imediato das strings Python. Teste presencial pendente; confirmação enviada não comprova protocolo efetivado.
 
