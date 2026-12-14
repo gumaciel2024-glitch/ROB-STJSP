@@ -9,6 +9,7 @@ import numpy as np
 import ctypes
 from ctypes import wintypes
 import unicodedata
+from difflib import SequenceMatcher
 import pyautogui as pg
 import pyperclip
 from pywinauto import Desktop
@@ -18,7 +19,15 @@ from motor import contexto
 def norm(value):
     return " ".join("".join(c for c in unicodedata.normalize("NFKD",str(value).casefold()) if not unicodedata.combining(c)).split()).strip(" :.")
 
-def tratar_sem_relacionamento(values,ctx,stop,log,wait):
+def nome_normalizado(value):
+    return " ".join(re.findall(r"[a-z0-9]+",norm(value)))
+
+def similaridade_nome(esperado,observado):
+    a,b=nome_normalizado(esperado),nome_normalizado(observado)
+    return SequenceMatcher(None,a,b,autojunk=False).ratio() if a and b else 0.0
+
+def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
+    refs=refs or {}
     def check():
         if stop.is_set() or contexto()!=ctx:
             raise RuntimeError("certidão: execução interrompida ou janela alterada.")
@@ -76,6 +85,36 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         # Document is commonly the second text line in the identification
         # cell; allow the name and indicators slightly above its baseline.
         tolerance=max(18,min(40,2*(doc.bottom-doc.top)))
+        # Read the name independently of similarity, in the cell with the exact document.
+        name_candidates=[]
+        for _,kind,label,rect in entries:
+            if kind not in ("Text","DataItem","Custom","Group"):
+                continue
+            x,y=center(rect)
+            if not (x<hx[0] and y>header_bottom and abs(y-dy)<=tolerance):
+                continue
+            if rect.right>hx[0] or rect.right<doc.left or rect.left>doc.right:
+                continue
+            for line in label.splitlines():
+                line=line.strip()
+                if digits(line)==expected or not re.search(r"[A-Za-zÀ-ÿ]",line):
+                    continue
+                if y>dy+3 and kind=="Text":
+                    continue
+                if nome_normalizado(line) in ("identificacao","relacionamentos","atingidas","acoes"):
+                    continue
+                name_candidates.append((0 if kind=="Text" else 1,line))
+        if not name_candidates:
+            return None,"nome da linha não identificado"
+        priority=min(p for p,_ in name_candidates)
+        names={nome_normalizado(n):n for p,n in name_candidates if p==priority}
+        if len(names)!=1:
+            return None,"nome da linha ambíguo"
+        score=similaridade_nome(values[3],next(iter(names.values())))
+        log(f"grade: similaridade do nome = {score:.1%} (mínimo 75%).")
+        if score<.75:
+            return ("nome_divergente",None),""
+        log("grade: nome do executado conferido.")
         def column_entries(column,kinds,pattern=None):
             x=center(headers[column])[0]
             gap=min(abs(hx[1]-hx[0]),abs(hx[2]-hx[1]))
@@ -122,10 +161,13 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
     else:
         raise RuntimeError("certidão: leitura inconclusiva; "+reason+". Nenhuma rotina de salvamento acionada.")
     counts,actions=result
+    if counts=="nome_divergente":
+        log("Nome divergente — processo ignorado, sem salvar ou protocolar.")
+        return "nome_divergente"
     log(f"grade: Relacionamentos={counts[0]}; Atingidas={counts[1]}")
     if counts!=(0,0):
-        log("grade: indicadores diferentes de 0/0; seguindo para salvar minuta.")
-        return False
+        log("grade: indicadores diferentes de 0/0; rotina Com relacionamento pendente de configuração.")
+        return "com_relacionamento"
     log("grade: indicadores 0/0; iniciando rotina de certidão.")
     if actions is None:
         raise RuntimeError("certidão: 0/0 confirmado, mas menu de ações não identificado unicamente.")
@@ -171,6 +213,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         return value==label or (value.startswith("gerar certidao de impossibilidade de protoc") and label.startswith(value))
     # Generic menu label crop supplied by the operator (no case data).
     template=cv2.imdecode(np.frombuffer(base64.b64decode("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"),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    if "gerar_certidao" in refs:
+        template=np.asarray(refs["gerar_certidao"].convert("L"))
     def visual_option():
         if template is None:
             raise RuntimeError("certidão: referência visual inválida.")
@@ -278,6 +322,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         return hwnd,desktop.window(handle=hwnd).wrapper_object()
     # Reference contains only the generic document heading, no case data.
     heading=cv2.imdecode(np.frombuffer(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAdIAAAAWAQAAAABcFSCNAAACAklEQVR42sWUz2pTQRjFfzM3NBcMvcGFuKjNLLqWriSFix2koI+RR6i4uYvQTEkX2RnfwEdw4UYQGTFoKBR9A6exC5e3oeANTO64yE1Ni6ss9NvMv+/MzHfOmRGBdeOjZP34gw3x+th1zr2qeqII5nr6J2r6t/QZBD3nAmZAMJkwKZ8JSZ544erFp3Ozj6/bzCX3w5bwLZMSyESJq7stsrprmSy4lpUMrOQb0Cvygor1r3TTkaUAAuAACxg/mVJ0z/OBZZIjwz180n9JavnxnqxfULrkKH335g6RBTJzmOQ9tl1JGrmz4y8vOhu9R44zg0QtC+/UFLWqriehgQWg5sGAAKQtacPmWAugjUQscih9hYtjIDbFkh+9wuwQLuChhiHIEmIMCIctYa4IFo8b7jF/BkABJ0BMqW9rpOGyuRhUDZdDsXGl9LUslIBnNN+5hbUUKAi+1DlEjhrsBHG05aK3y6zHQBfMTetJCTQ0oF4vTdasW1QnYkFjSBclG/YjcvCVYCAJGmlv7GfilfuTr64YUHAKHILELcQvZ7+8w1e2/DClufCE7zuGEBRAuxhTTtvj74pijBQTLUUOI82DAwbzGKmQo6d3n6v5AZIBm5ccM0ECfs+QqNmrCXLPIDEGMhCGZkxUvQtOaloTA5GDzrLEbbVL3NhVxqJ2Ef/93/i32N/6NcTmBFbFjgAAAABJRU5ErkJggg=="),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    if "titulo_certidao" in refs:
+        heading=np.asarray(refs["titulo_certidao"].convert("L"))
     def heading_visible():
         if heading is None:
             return None
@@ -371,6 +417,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait):
         raise RuntimeError("certidão: já existe um diálogo antes do clique no disquete.")
     # Generic toolbar icon supplied by the operator, without case data.
     save_icon=cv2.imdecode(np.frombuffer(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAB8AAAAbCAYAAACEP1QvAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFpSURBVEhL7ZMxisJAGIWfCxHEWOUGEgQbpwjYWFoFL2FlITmAR7ASEvAQ3iFgkyaFhScQJFVCOuHXQmYrZfMnZiLoZmH94DXvzc9jfmYaRCRRE1/c+E0+5bXwf8sbqq+23W7hui4OhwOPMrTbbdi2jcViAU3TeFwMEckyjUYjGQSBJCLZ6/Vy+c2P41jO53M5m83k6XTKnSmScu1JksCyLG7n6HQ6WC6XICJ4nsfjQpTlP2m1WkjTNONdLhc0m00AgKZpWK1W2Gw2mTOPeKrccRxMJhMIIe4aDoeYTqf3M7qug4gyc49QPjghBPb7PbdLqTrz1M1fTeVyz/My6y7Ser3mY+Xw5891+179fl9GUZTLb4qiSA4Gg8yMSpVvfr1eYRgGt+8YhoHz+cztUiqXv4O/XW6aJna7HbcfEoYhTNPkdiHKf+77PlzXxfF45FEh3W4XjuNgPB7zKIey/J0o1/5OPuW1UGv5N2r9NzWNdoAXAAAAAElFTkSuQmCC"),dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    if "salvar_pdf" in refs:
+        save_icon=np.asarray(refs["salvar_pdf"].convert("L"))
     if save_icon is None:
         raise RuntimeError("certidão: referência do disquete inválida.")
     def visual_save():
