@@ -1,4 +1,4 @@
-"""Preenchimento e salvamento de uma minuta, sem protocolar.
+"""Preenchimento, salvamento e confirmação de protocolo de uma minuta.
 Seletores de lista exigem opção exata identificável por acessibilidade.
 """
 import time
@@ -11,7 +11,7 @@ from reconhecimento import locate_unique
 from certidao import tratar_sem_relacionamento
 from planilha import digits, parse_money, validate
 
-def preencher(refs, values, ctx, stop, log):
+def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
     if validate(values):
         raise ValueError("Registro inválido.")
     def check():
@@ -409,7 +409,7 @@ def preencher(refs, values, ctx, stop, log):
         wait(1.0)
         log("Salvamento solicitado. Confira o resultado no SISBAJUD; nenhum protocolo enviado.")
     def abrir_protocolar():
-        # Only open the password dialog. Never enter credentials or confirm.
+        # Confirm only the verified dialog and only with the operator's session password.
         expected=digits(values[1])
         window=Desktop(backend="uia").window(handle=ctx[0])
         def norm(text):
@@ -460,9 +460,96 @@ def preencher(refs, values, ctx, stop, log):
             cancel=any(label=="cancelar" and item.element_info.control_type=="Button" for item,label in items)
             confirm=any(label=="confirmar" and item.element_info.control_type=="Button" for item,label in items)
             if prompt and cancel and confirm:
-                log("protocolar: janela de senha localizada; aguardando ação manual. Nenhum protocolo confirmado.")
-                return
-        raise RuntimeError("protocolar: janela de confirmação não reconhecida; nenhuma senha inserida nem confirmação enviada.")
+                log("protocolar: janela de senha localizada.")
+                break
+        else:
+            raise RuntimeError("protocolar: janela de confirmação não reconhecida; nenhuma senha inserida nem confirmação enviada.")
+        if not senha_protocolo:
+            log("protocolar: senha não fornecida; aguardando ação manual.")
+            return "aguardando_senha"
+
+        def modal_controls():
+            # Locate the smallest common container of the exact prompt,
+            # a protected password edit and both dialog buttons.
+            prompts=[]
+            for item in window.descendants():
+                try:
+                    if item.is_visible() and norm(item.window_text()).startswith("digite sua senha para confirmar a protocolização"):
+                        prompts.append(item)
+                except Exception:
+                    continue
+            matches={}
+            for prompt_item in prompts:
+                node=prompt_item
+                for _ in range(8):
+                    try:
+                        node=node.parent()
+                        if node is None or node.element_info.control_type in ("Window","Document"):
+                            break
+                        edits=[]
+                        confirms=[]
+                        cancels=[]
+                        for child in node.descendants():
+                            try:
+                                if not child.is_visible():
+                                    continue
+                                kind=child.element_info.control_type
+                                if kind=="Edit":
+                                    if child.is_enabled() and bool(child.element_info.element.CurrentIsPassword):
+                                        edits.append(child)
+                                elif kind=="Button":
+                                    label=norm(child.window_text())
+                                    if label=="confirmar":
+                                        confirms.append(child)
+                                    elif label=="cancelar" and child.is_enabled():
+                                        cancels.append(child)
+                            except Exception:
+                                continue
+                        if len(edits)==len(confirms)==len(cancels)==1:
+                            key=tuple(edits[0].element_info.runtime_id or ())
+                            if key:
+                                matches[key]=(edits[0],confirms[0])
+                            break
+                    except Exception:
+                        break
+            if len(matches)!=1:
+                return None
+            return next(iter(matches.values()))
+
+        check()
+        controls=modal_controls()
+        if controls is None:
+            raise RuntimeError("protocolar: campo protegido de senha ou botão Confirmar não identificado unicamente.")
+        edit,confirm_button=controls
+        edit_id=tuple(edit.element_info.runtime_id or ())
+        confirm_id=tuple(confirm_button.element_info.runtime_id or ())
+        if not edit_id or not confirm_id:
+            raise RuntimeError("protocolar: identidade dos controles não confirmada.")
+        try:
+            check()
+            edit.set_focus()
+            check()
+            if not edit.has_keyboard_focus():
+                raise RuntimeError("foco não confirmado")
+            # ValuePattern avoids copying secrets to the Windows clipboard.
+            edit.iface_value.SetValue(senha_protocolo)
+        except Exception:
+            raise RuntimeError("protocolar: não foi possível preencher o campo protegido; nenhuma confirmação enviada.") from None
+        log("protocolar: senha inserida no campo protegido.")
+        for _ in range(15):
+            wait(.2)
+            controls=modal_controls()
+            if controls is None:
+                raise RuntimeError("protocolar: janela alterada; nenhuma confirmação enviada.")
+            current_edit,current_confirm=controls
+            if tuple(current_edit.element_info.runtime_id or ())!=edit_id or tuple(current_confirm.element_info.runtime_id or ())!=confirm_id:
+                raise RuntimeError("protocolar: controles alterados; nenhuma confirmação enviada.")
+            if current_confirm.is_enabled():
+                check()
+                current_confirm.click_input()
+                log("protocolar: clique em Confirmar enviado uma única vez. Verifique o resultado no SISBAJUD.")
+                return "confirmacao_enviada"
+        raise RuntimeError("protocolar: Confirmar permaneceu desabilitado; nenhuma confirmação enviada.")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -503,6 +590,5 @@ def preencher(refs, values, ctx, stop, log):
     if outcome=="com_relacionamento":
         log("Com relacionamento: iniciando salvamento da minuta.")
         salvar_minuta()
-        abrir_protocolar()
-        return "aguardando_senha"
+        return abrir_protocolar()
     raise RuntimeError("Resultado da conferência não reconhecido.")
