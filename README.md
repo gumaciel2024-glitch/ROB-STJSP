@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.41
+# ROB-STJSP — v0.8.42
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Processa uma linha selecionada: gera certidão sem relacionamento ou salva minuta e, mediante senha local opcional, envia confirmação de protocolo.
 
@@ -162,3 +162,6 @@ Rotina Com relacionamento da v0.8.39 validada pelo operador. Na v0.8.40, após s
 
 ## Senha e confirmação de protocolo (v0.8.41)
 Operador validou a abertura da janela de senha na v0.8.40. A v0.8.41 adiciona campo mascarado Senha para protocolar no cabeçalho da aplicação, com botão Limpar. A senha é opcional, de uso único por teste, mantida apenas em memória e retirada do campo ao iniciar; não é registrada em log, arquivo, planilha ou clipboard pelo robô. Se vazia, mantém a confirmação manual da v0.8.40. Se preenchida, somente após a identificação da rotina Com relacionamento, conferência do processo, abertura da janela correta e identificação única do Edit protegido (IsPassword) e Confirmar no mesmo contêiner, usa ValuePattern.SetValue e, quando habilitado, clica em Confirmar uma única vez. O log registra envio da confirmação, não sucesso efetivo; conferir resultado no SISBAJUD. Sem relacionamento não utiliza a senha. Não há tentativa automática repetida nem novas dependências. Validação presencial da nova etapa pendente; suporte a ValuePattern depende do Edge. Execução individual preservada.
+
+## Correção de preenchimento da senha (v0.8.42)
+Campo de senha com contraste explícito, caracteres mascarados e indicador de preenchimento. Log informa somente presença ou ausência da senha. Substituído ValuePattern por eventos Unicode de teclado no campo protegido, com verificação de foco e identidade dos controles, sem clipboard e sem novas dependências. Mantido clique único em Confirmar somente quando habilitado. Senha de uso único, campo limpo ao iniciar. Teste presencial pendente; confirmação enviada não equivale a protocolo efetivado. Rotinas anteriores preservadas.
