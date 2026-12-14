@@ -78,7 +78,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.45")
+    root.title("ROB-STJSP | 0.8.46")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -86,7 +86,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.45  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.46  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
@@ -357,8 +357,7 @@ def main():
                             gerar_recibo(vals,ctx,stop,logs.append,refs)
                             logs.append(f"Linha {row}: recibo conferido e retorno concluído.")
                         elif outcome=="certidao":
-                            logs.append(f"Linha {row}: certidão salva. Pausa: retorno da rotina Sem relacionamento ainda não validado.")
-                            break
+                            logs.append(f"Linha {row}: certidão conferida e retorno concluído.")
                         elif outcome=="nome_divergente":
                             logs.append(f"Linha {row}: Nome divergente. Pausa: abandono seguro da minuta ainda não validado.")
                             break
@@ -413,7 +412,7 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Sequência a partir da linha selecionada; pausa segura em resultado inconclusivo ou Sem relacionamento.").pack(anchor="w")
+    ttk.Label(test,text="Login manual no Edge. Sequência a partir da linha selecionada; pausa segura em resultado inconclusivo ou Nome divergente.").pack(anchor="w")
     ttk.Button(test,text="Iniciar teste de uma linha",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=4)
     ttk.Button(test,text="Iniciar sequência a partir da linha selecionada",style="Primary.TButton",command=lambda:run_fill(True)).pack(anchor="w",pady=4)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
