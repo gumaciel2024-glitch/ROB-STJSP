@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.35 — 2026-12-14
+- Corrigido reconhecimento do nome na grade: aceita texto mais largo que o CPF/CNPJ e texto combinado de nome/documento, priorizando alinhamento à esquerda e proximidade acima do documento. Mantidos CPF/CNPJ exato e similaridade mínima de 75%; nome ausente/ambíguo interrompe sem clicar em Ações. A captura de titulo_certidao e salvar_pdf admite a aba PDF do Edge mesmo sem SISBAJUD no título; as outras capturas mantêm a verificação anterior. Atualizado também o número da versão no cabeçalho visual. Teste presencial pendente; sem novas dependências.
+
 ## 0.8.34 — 2026-12-14
 - Conferência do nome na linha do CPF/CNPJ exato, usando SequenceMatcher após normalização de caixa, acentos e pontuação; aceita similaridade >=75%. Divergência registra Nome divergente e encerra o teste da linha sem salvar. A execução atual é de uma linha por vez: o próximo processo precisa ser selecionado após retorno à lista; navegação automática entre processos ainda não validada. Indicadores 0/0 seguem a geração e salvamento da certidão em Sem relacionamento com nome CNJ; outras combinações ficam pendentes da futura rotina Com relacionamento, sem salvar. Calibrações opcionais gerar_certidao, titulo_certidao e salvar_pdf substituem as referências internas quando presentes. Capturar apenas elementos genéricos, sem dados pessoais. Teste presencial pendente.
 
