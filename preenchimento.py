@@ -2,6 +2,8 @@
 Seletores de lista exigem opção exata identificável por acessibilidade.
 """
 import time
+import ctypes
+from ctypes import wintypes
 import unicodedata
 import pyautogui as pg
 import pyperclip
@@ -531,11 +533,56 @@ def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
             check()
             if not edit.has_keyboard_focus():
                 raise RuntimeError("foco não confirmado")
-            # ValuePattern avoids copying secrets to the Windows clipboard.
-            edit.iface_value.SetValue(senha_protocolo)
+            if any(ord(ch)<32 or ord(ch)==127 for ch in senha_protocolo):
+                raise RuntimeError("caractere de controle não permitido")
+            if confirm_button.is_enabled():
+                raise RuntimeError("campo não está no estado inicial esperado")
+            # Send real Unicode keyboard events, which trigger the web form's
+            # input listeners, unlike UIA ValuePattern in some Chromium forms.
+            # No clipboard and no interpretation of punctuation as shortcuts.
+            class MOUSEINPUT(ctypes.Structure):
+                _fields_=[("dx",wintypes.LONG),("dy",wintypes.LONG),
+                          ("mouseData",wintypes.DWORD),("dwFlags",wintypes.DWORD),
+                          ("time",wintypes.DWORD),("dwExtraInfo",ctypes.c_size_t)]
+            class KEYBDINPUT(ctypes.Structure):
+                _fields_=[("wVk",wintypes.WORD),("wScan",wintypes.WORD),
+                          ("dwFlags",wintypes.DWORD),("time",wintypes.DWORD),
+                          ("dwExtraInfo",ctypes.c_size_t)]
+            class HARDWAREINPUT(ctypes.Structure):
+                _fields_=[("uMsg",wintypes.DWORD),("wParamL",wintypes.WORD),("wParamH",wintypes.WORD)]
+            class INPUTUNION(ctypes.Union):
+                _fields_=[("mi",MOUSEINPUT),("ki",KEYBDINPUT),("hi",HARDWAREINPUT)]
+            class INPUT(ctypes.Structure):
+                _fields_=[("type",wintypes.DWORD),("data",INPUTUNION)]
+            send=ctypes.windll.user32.SendInput
+            send.argtypes=[wintypes.UINT,ctypes.POINTER(INPUT),ctypes.c_int]
+            send.restype=wintypes.UINT
+            pg.hotkey("ctrl","a")
+            check()
+            if not edit.has_keyboard_focus():
+                raise RuntimeError("foco alterado")
+            pg.press("backspace")
+            for ch in senha_protocolo:
+                check()
+                if not edit.has_keyboard_focus():
+                    raise RuntimeError("foco alterado")
+                encoded=ch.encode("utf-16-le")
+                units=[int.from_bytes(encoded[i:i+2],"little") for i in range(0,len(encoded),2)]
+                events=(INPUT*(2*len(units)))()
+                for i,unit in enumerate(units):
+                    for j,flags in enumerate((0x0004,0x0006)):
+                        events[2*i+j].type=1
+                        events[2*i+j].data.ki=KEYBDINPUT(0,unit,flags,0,0)
+                if send(len(events),events,ctypes.sizeof(INPUT))!=len(events):
+                    raise RuntimeError("digitação interrompida")
+                if stop.wait(.025):
+                    raise RuntimeError("interrompido")
+            check()
+            if not edit.has_keyboard_focus():
+                raise RuntimeError("foco alterado")
         except Exception:
             raise RuntimeError("protocolar: não foi possível preencher o campo protegido; nenhuma confirmação enviada.") from None
-        log("protocolar: senha inserida no campo protegido.")
+        log("protocolar: digitação da senha enviada ao campo protegido; aguardando habilitação de Confirmar.")
         for _ in range(15):
             wait(.2)
             controls=modal_controls()
