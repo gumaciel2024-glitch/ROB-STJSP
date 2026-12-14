@@ -148,8 +148,8 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
                     log("grade: célula do documento localizada; extração inconclusiva. Tipo="+documents[0][1]+"; caracteres="+str(len(cell_label))+"; dígitos="+str(len(digits(cell_label))))
                     return None,"nome da linha não identificado unicamente"
         score=similaridade_nome(values[3],observed)
-        log(f"grade: similaridade do nome = {score:.1%} (mínimo 75%).")
-        if score<.75:
+        log(f"grade: similaridade do nome = {score:.2%} (exigido: superior a 75%).")
+        if score<=.75:
             return ("nome_divergente",None),""
         log("grade: nome do executado conferido.")
         def column_entries(column,kinds,pattern=None):
