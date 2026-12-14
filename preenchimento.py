@@ -408,6 +408,61 @@ def preencher(refs, values, ctx, stop, log):
         log("salvar: clique enviado uma única vez")
         wait(1.0)
         log("Salvamento solicitado. Confira o resultado no SISBAJUD; nenhum protocolo enviado.")
+    def abrir_protocolar():
+        # Only open the password dialog. Never enter credentials or confirm.
+        expected=digits(values[1])
+        window=Desktop(backend="uia").window(handle=ctx[0])
+        def norm(text):
+            return " ".join(str(text).casefold().split())
+        def details():
+            items=[]
+            for item in window.descendants():
+                try:
+                    if item.is_visible():
+                        items.append((item,norm(item.window_text())))
+                except Exception:
+                    continue
+            heading=any(label=="dados da minuta de bloqueio de valores" for _,label in items)
+            process=any(digits(label)==expected for _,label in items)
+            buttons=[item for item,label in items if label=="protocolar" and item.element_info.control_type=="Button" and item.is_enabled()]
+            return heading and process,buttons
+        log("protocolar: aguardando detalhamento e conferência do processo.")
+        for _ in range(20):
+            check()
+            ready,buttons=details()
+            if ready and len(buttons)==1:
+                break
+            wait(.3)
+        else:
+            raise RuntimeError("protocolar: detalhamento, processo ou botão não confirmado; nenhuma ação de protocolo enviada.")
+        if "protocolar" in refs:
+            point,score=procurar(refs["protocolar"],ctx,stop)
+            rect=buttons[0].rectangle()
+            if not (rect.left<=point[0]<rect.right and rect.top<=point[1]<rect.bottom):
+                raise RuntimeError("protocolar: imagem não corresponde ao botão acessível.")
+            log(f"protocolar: imagem conferida ({score:.3f}).")
+        check()
+        ready,buttons=details()
+        if not ready or len(buttons)!=1:
+            raise RuntimeError("protocolar: tela alterada antes do clique.")
+        buttons[0].click_input()
+        log("protocolar: clique para abrir confirmação enviado.")
+        for _ in range(25):
+            wait(.2)
+            items=[]
+            for item in window.descendants():
+                try:
+                    if item.is_visible():
+                        items.append((item,norm(item.window_text())))
+                except Exception:
+                    continue
+            prompt=any("digite sua senha para confirmar a protocolização" in label for _,label in items)
+            cancel=any(label=="cancelar" and item.element_info.control_type=="Button" for item,label in items)
+            confirm=any(label=="confirmar" and item.element_info.control_type=="Button" for item,label in items)
+            if prompt and cancel and confirm:
+                log("protocolar: janela de senha localizada; aguardando ação manual. Nenhum protocolo confirmado.")
+                return
+        raise RuntimeError("protocolar: janela de confirmação não reconhecida; nenhuma senha inserida nem confirmação enviada.")
     def combo(key,text,search=True,allow_code=False):
         click(key)
         if search:
@@ -448,5 +503,6 @@ def preencher(refs, values, ctx, stop, log):
     if outcome=="com_relacionamento":
         log("Com relacionamento: iniciando salvamento da minuta.")
         salvar_minuta()
-        return "minuta"
+        abrir_protocolar()
+        return "aguardando_senha"
     raise RuntimeError("Resultado da conferência não reconhecido.")
