@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.47
+# ROB-STJSP — v0.8.48
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Processa uma linha selecionada: gera certidão sem relacionamento ou salva minuta e, mediante senha local obrigatória, envia confirmação de protocolo.
 
@@ -186,3 +186,6 @@ Após salvar a certidão Sem relacionamento, conferir conteúdo (tipo e CPF/CNPJ
 
 ## Relatório de execução (v0.8.47)
 Versão 0.8.46 validada pelo operador: ambas as rotinas finalizam e avançam. v0.8.47 gera automaticamente um Excel local por execução na pasta Relatórios, com exatamente duas colunas: Número do Processo e Resultado. Registra NOME DIVERGENTE, SEM RELACIONAMENTO ou MINUTADO dd/mm (data local do computador ao concluir o fluxo de protocolo e recibo). Salva a cada resultado por substituição atômica do arquivo, preservando resultados anteriores em caso de interrupção. Não classifica falhas como sucesso. Mantida pausa após Nome divergente até validar abandono seguro; registra a divergência antes da pausa. Nenhuma alteração no fluxo validado nem novas bibliotecas. Teste Windows pendente.
+
+## Retorno após nome divergente (v0.8.48)
+v0.8.48: similaridade nominal estritamente superior a 75% e CPF/CNPJ exato são pré-requisitos para ambas as rotinas bancárias. Similaridade igual ou inferior a 75% gera NOME DIVERGENTE no relatório Excel, sem salvar minuta, gerar certidão ou protocolar. Após registrar o resultado, reutiliza menu de três listras > Minuta > confirmação de + Nova para continuar a sequência. Se a tela de retorno não for reconhecida (inclusive eventual aviso de abandono), interrompe sem confirmar ações desconhecidas. Leitura de nome inconclusiva continua sendo falha, não divergência. Sem novas calibrações ou dependências. Teste presencial do retorno Nome divergente pendente.
