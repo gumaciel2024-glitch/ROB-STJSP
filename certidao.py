@@ -203,7 +203,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
         return "nome_divergente"
     log(f"grade: Relacionamentos={counts[0]}; Atingidas={counts[1]}")
     if counts!=(0,0):
-        log("grade: indicadores diferentes de 0/0; rotina Com relacionamento pendente de configuração.")
+        log("grade: pelo menos um indicador diferente de zero; rotina Com relacionamento identificada.")
         return "com_relacionamento"
     log("grade: indicadores 0/0; iniciando rotina de certidão.")
     if actions is None:
