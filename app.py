@@ -72,7 +72,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.37")
+    root.title("ROB-STJSP | 0.8.38")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -80,7 +80,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.37  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.38  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -275,6 +275,11 @@ def main():
     refresh()
     def run_fill():
         if busy:
+            return
+        try:
+            import pypdf
+        except ImportError:
+            messagebox.showerror("Dependência ausente","Execute INSTALAR.bat nesta pasta e reabra o robô com INICIAR.bat. Biblioteca necessária: pypdf.")
             return
         choice=table.selection()
         if not choice or choice[0] not in records:
