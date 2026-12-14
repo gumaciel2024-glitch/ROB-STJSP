@@ -440,8 +440,9 @@ def preencher(refs, values, ctx, stop, log):
     log("aplicar: procurando botão azul de aplicação do valor")
     aplicar_valor(conferir_valor,campo_valor)
     tratar_aviso("Ordem transformada em solidária.", "aviso ordem solidária", tentativas=3)
-    if tratar_sem_relacionamento(values,ctx,stop,log,wait):
+    outcome=tratar_sem_relacionamento(values,ctx,stop,log,wait,refs)
+    if outcome is True:
         return "certidao"
-    log("Aplicação solicitada; iniciando retorno ao topo para salvar.")
-    salvar_minuta()
-    return "minuta"
+    if outcome in ("nome_divergente","com_relacionamento"):
+        return outcome
+    raise RuntimeError("Resultado da conferência não reconhecido.")
