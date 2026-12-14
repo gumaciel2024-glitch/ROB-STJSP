@@ -1,6 +1,6 @@
-# ROB-STJSP — v0.8.42
+# ROB-STJSP — v0.8.43
 
-Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Processa uma linha selecionada: gera certidão sem relacionamento ou salva minuta e, mediante senha local opcional, envia confirmação de protocolo.
+Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Processa uma linha selecionada: gera certidão sem relacionamento ou salva minuta e, mediante senha local obrigatória, envia confirmação de protocolo.
 
 ## Instalação
 Extraia o ZIP completo. Execute INSTALAR.bat ou instale manualmente:
@@ -165,3 +165,6 @@ Operador validou a abertura da janela de senha na v0.8.40. A v0.8.41 adiciona ca
 
 ## Correção de preenchimento da senha (v0.8.42)
 Campo de senha com contraste explícito, caracteres mascarados e indicador de preenchimento. Log informa somente presença ou ausência da senha. Substituído ValuePattern por eventos Unicode de teclado no campo protegido, com verificação de foco e identidade dos controles, sem clipboard e sem novas dependências. Mantido clique único em Confirmar somente quando habilitado. Senha de uso único, campo limpo ao iniciar. Teste presencial pendente; confirmação enviada não equivale a protocolo efetivado. Rotinas anteriores preservadas.
+
+## Senha de sessão e confirmação automática (v0.8.43)
+Senha real obrigatória antes de iniciar o teste; permanece mascarada durante a sessão da aplicação, pode ser limpa pelo operador e é descartada ao fechar. Não é gravada em disco, planilha, log ou GitHub, nem enviada ao clipboard. A rotina Com relacionamento digita a senha informada no campo protegido do diálogo Protocolar e clica em Confirmar uma única vez se o controle estiver habilitado. Eliminado o caminho de confirmação manual quando a senha está vazia; a execução não inicia sem senha. Mantidas as verificações de identidade, foco e interrupção em caso de falha. Sem relacionamento não utiliza a senha. A memória volátil é necessária para a digitação; não há garantia de apagamento físico imediato das strings Python. Teste presencial pendente; confirmação enviada não comprova protocolo efetivado.
