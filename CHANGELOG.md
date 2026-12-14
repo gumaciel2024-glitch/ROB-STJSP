@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.34 — 2026-12-14
+- Conferência do nome na linha do CPF/CNPJ exato, usando SequenceMatcher após normalização de caixa, acentos e pontuação; aceita similaridade >=75%. Divergência registra Nome divergente e encerra o teste da linha sem salvar. A execução atual é de uma linha por vez: o próximo processo precisa ser selecionado após retorno à lista; navegação automática entre processos ainda não validada. Indicadores 0/0 seguem a geração e salvamento da certidão em Sem relacionamento com nome CNJ; outras combinações ficam pendentes da futura rotina Com relacionamento, sem salvar. Calibrações opcionais gerar_certidao, titulo_certidao e salvar_pdf substituem as referências internas quando presentes. Capturar apenas elementos genéricos, sem dados pessoais. Teste presencial pendente.
+
 ## 0.8.33 — 2026-12-09
 - Corrigida detecção da janela nativa Salvar como, sem exigir o campo Nome na primeira identificação.
 - Ampliada identificação do campo Nome, com alternativa Alt+N e conferência de foco.
