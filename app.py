@@ -13,7 +13,7 @@ from planilha import HEADERS, read_sheet
 from calibracao import select_region
 from motor import contexto, procurar, clique_navegacao
 from preenchimento import preencher
-from recibo import gerar_recibo, destino_recibo
+from recibo import gerar_recibo, destino_recibo, voltar_minutas
 from relatorio import Relatorio
 
 TARGETS = (
@@ -79,7 +79,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.47")
+    root.title("ROB-STJSP | 0.8.48")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -87,7 +87,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.47  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.48  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
@@ -368,8 +368,9 @@ def main():
                         elif outcome=="nome_divergente":
                             resultado=relatorio.registrar(vals[1],outcome)
                             logs.append(f"Linha {row}: relatório atualizado — {resultado}.")
-                            logs.append(f"Linha {row}: Nome divergente. Pausa: abandono seguro da minuta ainda não validado.")
-                            break
+                            logs.append(f"Linha {row}: Nome divergente; nenhuma minuta salva ou protocolada. Retornando à lista.")
+                            voltar_minutas(ctx,stop,logs.append,refs)
+                            logs.append(f"Linha {row}: retorno após divergência concluído.")
                         else:
                             raise RuntimeError("Resultado não reconhecido.")
                 except Exception as exc:
@@ -421,7 +422,7 @@ def main():
             poll()
         delay(action)
     ttk.Label(test,text="Testes no SISBAJUD",font=("Segoe UI",18,"bold")).pack(anchor="w",pady=12)
-    ttk.Label(test,text="Login manual no Edge. Sequência a partir da linha selecionada; pausa segura em resultado inconclusivo ou Nome divergente.").pack(anchor="w")
+    ttk.Label(test,text="Login manual no Edge. Sequência a partir da linha selecionada; pausa segura em resultado inconclusivo ou falha.").pack(anchor="w")
     ttk.Button(test,text="Iniciar teste de uma linha",style="Primary.TButton",command=run_fill).pack(anchor="w",pady=4)
     ttk.Button(test,text="Iniciar sequência a partir da linha selecionada",style="Primary.TButton",command=lambda:run_fill(True)).pack(anchor="w",pady=4)
     ttk.Button(test,text="Testar somente + Nova",command=lambda:run(True)).pack(anchor="w",pady=4)
