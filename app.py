@@ -2,6 +2,8 @@ import os
 import zipfile
 import io
 from pathlib import Path
+import ctypes
+from ctypes import wintypes
 import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -70,7 +72,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.34")
+    root.title("ROB-STJSP | 0.8.35")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -78,7 +80,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.31  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.35  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     selected=tk.StringVar(value="nova")
@@ -131,7 +133,18 @@ def main():
         if busy:
             return
         def action():
-            contexto()
+            if key in ("titulo_certidao","salvar_pdf"):
+                # PDF may be displayed in an Edge tab without SISBAJUD in its title.
+                u=ctypes.windll.user32
+                u.GetForegroundWindow.restype=wintypes.HWND
+                u.GetWindowTextW.argtypes=[wintypes.HWND,wintypes.LPWSTR,ctypes.c_int]
+                hwnd=u.GetForegroundWindow()
+                title=ctypes.create_unicode_buffer(1024)
+                u.GetWindowTextW(hwnd,title,len(title))
+                if "edge" not in title.value.casefold():
+                    raise ValueError("Abra a aba do PDF no Microsoft Edge antes da captura.")
+            else:
+                contexto()
             shot=pg.screenshot()
             def done(region):
                 try:
@@ -213,7 +226,7 @@ def main():
     sx.pack(side="bottom",fill="x")
     sy.pack(side="right",fill="y")
     table.pack(fill="both",expand=True)
-    ttk.Label(cal,text="Capture somente elementos genéricos. Volte ao Edge em 5 s; arraste e solte. Esc cancela.",style="Muted.TLabel").grid(row=0,column=0,columnspan=5,sticky="w",pady=8)
+    ttk.Label(cal,text="Capture somente elementos genéricos. Volte ao Edge em 5 s (aba PDF para título/disquete); arraste e solte. Esc cancela.",style="Muted.TLabel").grid(row=0,column=0,columnspan=5,sticky="w",pady=8)
     for i,(key,label) in enumerate(TARGETS,1):
         ttk.Label(cal,text=label).grid(row=i,column=0,sticky="w",pady=1)
         ttk.Label(cal,textvariable=states[key],width=15).grid(row=i,column=1)
