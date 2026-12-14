@@ -9,7 +9,6 @@ import numpy as np
 import pyautogui as pg
 import pyperclip
 from pywinauto import Desktop
-from pypdf import PdfReader
 from certidao import norm
 from planilha import digits
 from motor import contexto, procurar, clique_navegacao
@@ -23,6 +22,7 @@ def destino_recibo(values):
 
 def conferir_recibo(path,values):
     try:
+        from pypdf import PdfReader
         with path.open("rb") as stream:
             reader=PdfReader(stream)
             text=" ".join(p.extract_text() or "" for p in reader.pages)
