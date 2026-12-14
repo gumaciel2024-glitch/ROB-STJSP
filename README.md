@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.33
+# ROB-STJSP — v0.8.34
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -135,3 +135,6 @@ Depois de confirmar o visualizador PDF, procura o ícone de disquete fornecido p
 
 ## Destino local da certidão (v0.8.33)
 A janela nativa Salvar como é identificada independentemente da descoberta inicial dos controles. O robô localiza o campo Nome pelo rótulo ou identificador do controle; se necessário, tenta Alt+N e confirma o foco no campo Edit. Substitui o nome temporário pelo caminho absoluto da pasta Sem relacionamento ao lado do código do robô, seguido do número CNJ e extensão .pdf. Confere o conteúdo do campo antes de clicar em Salvar. Mantém a prevenção de sobrescrita e a verificação do PDF. Teste presencial pendente.
+
+## Conferência e separação de rotinas (v0.8.34)
+Conferência do nome na linha do CPF/CNPJ exato, usando SequenceMatcher após normalização de caixa, acentos e pontuação; aceita similaridade >=75%. Divergência registra Nome divergente e encerra o teste da linha sem salvar. A execução atual é de uma linha por vez: o próximo processo precisa ser selecionado após retorno à lista; navegação automática entre processos ainda não validada. Indicadores 0/0 seguem a geração e salvamento da certidão em Sem relacionamento com nome CNJ; outras combinações ficam pendentes da futura rotina Com relacionamento, sem salvar. Calibrações opcionais gerar_certidao, titulo_certidao e salvar_pdf substituem as referências internas quando presentes. Capturar apenas elementos genéricos, sem dados pessoais. Teste presencial pendente.
