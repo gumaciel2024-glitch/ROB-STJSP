@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.36 — 2026-12-14
+- Ampliada a leitura do nome do executado pela hierarquia de acessibilidade da célula vinculada ao CPF/CNPJ, incluindo nome acessível, TextPattern, HelpText e textos da coluna de identificação. Adicionado diagnóstico estrutural local sem registrar o conteúdo dos nomes/documentos. Mantidos similaridade mínima de 75%, CPF/CNPJ exato, rolagem validada e interrupção segura se leitura inconclusiva. Teste presencial pendente.
+
 ## 0.8.35 — 2026-12-14
 - Corrigido reconhecimento do nome na grade: aceita texto mais largo que o CPF/CNPJ e texto combinado de nome/documento, priorizando alinhamento à esquerda e proximidade acima do documento. Mantidos CPF/CNPJ exato e similaridade mínima de 75%; nome ausente/ambíguo interrompe sem clicar em Ações. A captura de titulo_certidao e salvar_pdf admite a aba PDF do Edge mesmo sem SISBAJUD no título; as outras capturas mantêm a verificação anterior. Atualizado também o número da versão no cabeçalho visual. Teste presencial pendente; sem novas dependências.
 
