@@ -26,6 +26,27 @@ def similaridade_nome(esperado,observado):
     a,b=nome_normalizado(esperado),nome_normalizado(observado)
     return SequenceMatcher(None,a,b,autojunk=False).ratio() if a and b else 0.0
 
+def nome_da_celula(label,documento):
+    """Extrai o nome de uma célula que contém o documento exato."""
+    if len(documento) not in (11,14):
+        return None
+    pattern=r"(?<![0-9])"+r"[.\-/\s]*".join(re.escape(d) for d in documento)+r"(?![0-9])"
+    matches=list(re.finditer(pattern,str(label)))
+    if len(matches)!=1:
+        return None
+    m=matches[0]
+    before=str(label)[:m.start()]
+    after=str(label)[m.end():]
+    before=re.sub(r"\b(?:CPF|CNPJ)\s*[:\-]?\s*$","",before,flags=re.I)
+    before=re.sub(r"^\s*(?:Identificação|Nome(?: do executado)?)\s*:\s*","",before,flags=re.I)
+    name=before.strip(" \t\r\n:;-|")
+    # Do not accept a complete grid row carrying extra numeric fields.
+    if digits(after) or re.search(r"[A-Za-zÀ-ÿ]",after):
+        return None
+    if not re.search(r"[A-Za-zÀ-ÿ]",name):
+        return None
+    return name
+
 def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
     refs=refs or {}
     def check():
@@ -85,106 +106,48 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
         # Document is commonly the second text line in the identification
         # cell; allow the name and indicators slightly above its baseline.
         tolerance=max(18,min(40,2*(doc.bottom-doc.top)))
-        # The name is left-aligned, above the document. Its rectangle can
-        # be much wider than the document, even across the header midpoint.
-        # Prefer the closest accessible text on the same left alignment.
-        name_candidates=[]
-        def add_name(label,priority,distance):
-            for line in label.splitlines():
-                line=line.strip()
-                if digits(line)==expected:
-                    # Combined cell names can include the document on one line.
-                    m=re.search(r"(?<![0-9])(?:[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}/[0-9]{4}-[0-9]{2}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}|[0-9]{11,14})(?![0-9])",line)
-                    if m and digits(m.group())==expected:
-                        line=line[:m.start()].strip(" :-")
-                    else:
-                        continue
-                if not re.search(r"[A-Za-zÀ-ÿ]",line):
-                    continue
-                if nome_normalizado(line) in ("identificacao","relacionamentos","atingidas","acoes","cpf","cnpj","cpf cnpj"):
-                    continue
-                name_candidates.append((priority,distance,line))
-        # The accessible cell may carry both name and document.
-        for _,kind,label,rect in entries:
-            if kind not in ("Text","DataItem","Custom","Group","Hyperlink","ListItem","Pane"):
-                continue
-            x,y=center(rect)
-            if rect.top<header_bottom-4 or rect.left>=hx[0]:
-                continue
-            if abs(y-dy)>max(50,tolerance):
-                continue
-            if digits(label)==expected and re.search(r"[A-Za-zÀ-ÿ]",label):
-                if rect.left<=doc.left+32 and rect.right>=doc.left:
-                    add_name(label,0,abs(y-dy))
-                continue
-            if abs(rect.left-doc.left)>max(32,doc.bottom-doc.top):
-                continue
-            if rect.bottom>doc.top+5 or rect.top<doc.top-55:
-                continue
-            add_name(label,1 if kind in ("Text","Hyperlink") else 2,abs(doc.top-rect.bottom))
-        # Some Chromium cells expose their accessible name in a parent,
-        # or through TextPattern rather than separate visible Text controls.
-        if not name_candidates:
-            node=documents[0][0]
-            for level in range(5):
-                try:
-                    if node is None:
-                        break
-                    rect=node.rectangle()
-                    if rect.left>=hx[0] or rect.right>hx[0] or rect.top<header_bottom-8 or rect.bottom-rect.top>max(100,3*(doc.bottom-doc.top)):
-                        break
-                    sources=[node.window_text(),node.element_info.name]
-                    try:
-                        sources.append(node.iface_text.DocumentRange.GetText(-1))
-                    except Exception:
-                        pass
-                    try:
-                        sources.append(node.element_info.element.CurrentHelpText)
-                    except Exception:
-                        pass
-                    for label in sources:
-                        if label and digits(label)==expected:
-                            add_name(label,0,level)
-                    for child in node.descendants():
-                        try:
-                            cr=child.rectangle()
-                            if cr.left>=hx[0] or cr.right>hx[0] or cr.top<header_bottom-8 or cr.bottom>rect.bottom+3:
-                                continue
-                            if child.is_visible():
-                                add_name(child.window_text(),1,level)
-                        except Exception:
-                            continue
-                    if name_candidates:
-                        break
-                    node=node.parent()
-                except Exception:
-                    break
-        # Last resort: inspect the identification column's accessible text
-        # above the exact document, independent of alignment or control type.
-        if not name_candidates:
+        # The diagnostic shows that the identification cell is a DataItem
+        # containing the name and formatted document in one accessible string.
+        # Read this exact cell first, without inferring a name from coordinates.
+        cell_label=documents[0][2]
+        observed=nome_da_celula(cell_label,expected)
+        if observed:
+            log("grade: nome extraído diretamente da célula de identificação.")
+        else:
+            # If the document is a separate text control, inspect only the
+            # identification column on the same row, not the complete grid.
+            candidates=set()
             for _,kind,label,rect in entries:
-                if kind in ("Button","Edit","HeaderItem","Document","Window"):
+                if kind not in ("Text","DataItem","Custom","Group","Hyperlink"):
                     continue
                 if rect.left>=hx[0] or rect.right>hx[0] or rect.top<header_bottom-4:
                     continue
-                if rect.bottom>doc.bottom+3 or rect.top<doc.top-70:
+                if abs(center(rect)[1]-dy)>max(50,tolerance):
                     continue
-                if not re.search(r"[A-Za-zÀ-ÿ]",label):
-                    continue
-                add_name(label,2,abs(doc.top-rect.bottom))
-        if name_candidates:
-            log("grade: texto do nome localizado na célula de identificação.")
-        if not name_candidates:
-            log("grade: CPF/CNPJ localizado, mas nenhum texto de nome associado à mesma linha.")
-            nearby=[(kind,rect.left-doc.left,rect.top-doc.top,rect.right-rect.left,rect.bottom-rect.top,len(label)) for _,kind,label,rect in entries if rect.left<hx[0] and abs(rect.top-doc.top)<=70]
-            log("grade: diagnóstico estrutural (tipo, dx, dy, largura, altura, caracteres): "+str(nearby[:20]))
-            return None,"nome da linha não identificado"
-        priority=min(p for p,_,_ in name_candidates)
-        best=min(d for p,d,_ in name_candidates if p==priority)
-        names={nome_normalizado(n):n for p,d,n in name_candidates if p==priority and d<=best+3}
-        if len(names)!=1:
-            return None,"nome da linha ambíguo"
-        score=similaridade_nome(values[3],next(iter(names.values())))
+                name=nome_da_celula(label,expected)
+                if name:
+                    candidates.add(nome_normalizado(name))
+            if len(candidates)==1:
+                observed=next(iter(candidates))
+                log("grade: nome extraído de célula vinculada ao CPF/CNPJ.")
+            elif len(candidates)>1:
+                return None,"nome da linha ambíguo"
+            else:
+                # Separate name above the exact document, if exposed as Text.
+                texts=set()
+                for _,kind,label,rect in entries:
+                    if kind!="Text" or rect.left>=hx[0] or rect.right>hx[0]:
+                        continue
+                    if abs(rect.left-doc.left)>32 or rect.top<header_bottom-4 or rect.bottom>doc.top+3 or rect.top<doc.top-55:
+                        continue
+                    if re.search(r"[A-Za-zÀ-ÿ]",label) and not digits(label):
+                        texts.add(nome_normalizado(label))
+                if len(texts)==1:
+                    observed=next(iter(texts))
+                else:
+                    log("grade: célula do documento localizada; extração inconclusiva. Tipo="+documents[0][1]+"; caracteres="+str(len(cell_label))+"; dígitos="+str(len(digits(cell_label))))
+                    return None,"nome da linha não identificado unicamente"
+        score=similaridade_nome(values[3],observed)
         log(f"grade: similaridade do nome = {score:.1%} (mínimo 75%).")
         if score<.75:
             return ("nome_divergente",None),""
