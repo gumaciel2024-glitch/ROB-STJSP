@@ -472,57 +472,73 @@ def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
             raise RuntimeError("protocolar: senha obrigatória não fornecida; nenhuma confirmação enviada.")
 
         def modal_controls():
-            # Locate the smallest common container of the exact prompt,
-            # a protected password edit and both dialog buttons.
+            # Chromium may flatten the dialog or expose its controls under
+            # different parents. Bind them by unique labels and geometry.
             prompts=[]
+            edits=[]
+            confirms=[]
+            cancels=[]
             for item in window.descendants():
                 try:
-                    if item.is_visible() and norm(item.window_text()).startswith("digite sua senha para confirmar a protocolização"):
+                    if not item.is_visible():
+                        continue
+                    kind=item.element_info.control_type
+                    if kind=="Edit":
+                        if item.is_enabled() and bool(item.element_info.element.CurrentIsPassword):
+                            edits.append(item)
+                        continue
+                    label=norm(item.window_text())
+                    if "digite sua senha para confirmar a protocolização" in label:
                         prompts.append(item)
+                    if kind=="Button":
+                        if label=="confirmar":
+                            confirms.append(item)
+                        elif label=="cancelar" and item.is_enabled():
+                            cancels.append(item)
                 except Exception:
                     continue
-            matches={}
-            for prompt_item in prompts:
-                node=prompt_item
-                for _ in range(8):
+            def dedup(items):
+                result={}
+                for item in items:
                     try:
-                        node=node.parent()
-                        if node is None or node.element_info.control_type in ("Window","Document"):
-                            break
-                        edits=[]
-                        confirms=[]
-                        cancels=[]
-                        for child in node.descendants():
-                            try:
-                                if not child.is_visible():
-                                    continue
-                                kind=child.element_info.control_type
-                                if kind=="Edit":
-                                    if child.is_enabled() and bool(child.element_info.element.CurrentIsPassword):
-                                        edits.append(child)
-                                elif kind=="Button":
-                                    label=norm(child.window_text())
-                                    if label=="confirmar":
-                                        confirms.append(child)
-                                    elif label=="cancelar" and child.is_enabled():
-                                        cancels.append(child)
-                            except Exception:
-                                continue
-                        if len(edits)==len(confirms)==len(cancels)==1:
-                            key=tuple(edits[0].element_info.runtime_id or ())
-                            if key:
-                                matches[key]=(edits[0],confirms[0])
-                            break
+                        rect=item.rectangle()
+                        key=(rect.left,rect.top,rect.right,rect.bottom)
+                        result[key]=item
                     except Exception:
-                        break
+                        continue
+                return list(result.values())
+            edits,confirms,cancels=map(dedup,(edits,confirms,cancels))
+            matches=[]
+            for edit in edits:
+                er=edit.rectangle()
+                for confirm in confirms:
+                    cr=confirm.rectangle()
+                    for cancel in cancels:
+                        ar=cancel.rectangle()
+                        if not (er.bottom<=cr.top+8 and er.bottom<=ar.top+8
+                                and abs(cr.top-ar.top)<=20 and ar.right<=cr.left+12
+                                and er.left<=ar.left and cr.right<=er.right+40
+                                and cr.top-er.bottom<=250):
+                            continue
+                        if any(p.rectangle().top<=er.top+8
+                               and p.rectangle().bottom>=er.top-180
+                               and p.rectangle().left<=er.right
+                               and p.rectangle().right>=er.left for p in prompts):
+                            matches.append((edit,confirm))
             if len(matches)!=1:
-                return None
-            return next(iter(matches.values()))
+                return None,(len(prompts),len(edits),len(cancels),len(confirms),len(matches))
+            return matches[0],None
 
-        check()
-        controls=modal_controls()
-        if controls is None:
+        for _ in range(15):
+            check()
+            controls,diagnostic=modal_controls()
+            if controls is not None:
+                break
+            wait(.2)
+        else:
+            log("protocolar: diagnóstico (mensagem, campos protegidos, Cancelar, Confirmar, combinações): "+str(diagnostic))
             raise RuntimeError("protocolar: campo protegido de senha ou botão Confirmar não identificado unicamente.")
+        log("protocolar: campo protegido e botão Confirmar identificados na janela.")
         edit,confirm_button=controls
         edit_id=tuple(edit.element_info.runtime_id or ())
         confirm_id=tuple(confirm_button.element_info.runtime_id or ())
@@ -530,7 +546,7 @@ def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
             raise RuntimeError("protocolar: identidade dos controles não confirmada.")
         try:
             check()
-            edit.set_focus()
+            edit.click_input()
             check()
             if not edit.has_keyboard_focus():
                 raise RuntimeError("foco não confirmado")
@@ -586,7 +602,7 @@ def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
         log("protocolar: digitação da senha enviada ao campo protegido; aguardando habilitação de Confirmar.")
         for _ in range(15):
             wait(.2)
-            controls=modal_controls()
+            controls,diagnostic=modal_controls()
             if controls is None:
                 raise RuntimeError("protocolar: janela alterada; nenhuma confirmação enviada.")
             current_edit,current_confirm=controls
