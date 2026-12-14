@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.38 — 2026-12-14
+- Verificação de pypdf no INICIAR.bat e antes do teste da linha; INSTALAR.bat passa a verificar todas as dependências após a instalação. Execute INSTALAR.bat na pasta da versão e abra pelo INICIAR.bat para utilizar o mesmo ambiente virtual. Corrigida expressão de CPF/CNPJ na validação de downloads. Nome e indicadores 0/0 validados pelo operador na v0.8.37; clique nos três pontos e salvamento ainda pendentes de teste. Nenhuma alteração nas etapas validadas.
+
 ## 0.8.37 — 2026-12-14
 - Extração direta do nome na célula DataItem que contém CPF/CNPJ exato, com separadores de documento corrigidos e suporte a texto concatenado ou em linhas distintas. Mantidos limite de 75%, rolagem e rotinas posteriores; diagnóstico sem dados pessoais se leitura inconclusiva. Teste presencial pendente.
 
