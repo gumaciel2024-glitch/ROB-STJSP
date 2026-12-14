@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.47 — 2026-12-14
+- Versão 0.8.46 validada pelo operador: ambas as rotinas finalizam e avançam. v0.8.47 gera automaticamente um Excel local por execução na pasta Relatórios, com exatamente duas colunas: Número do Processo e Resultado. Registra NOME DIVERGENTE, SEM RELACIONAMENTO ou MINUTADO dd/mm (data local do computador ao concluir o fluxo de protocolo e recibo). Salva a cada resultado por substituição atômica do arquivo, preservando resultados anteriores em caso de interrupção. Não classifica falhas como sucesso. Mantida pausa após Nome divergente até validar abandono seguro; registra a divergência antes da pausa. Nenhuma alteração no fluxo validado nem novas bibliotecas. Teste Windows pendente.
+
 ## 0.8.46 — 2026-12-14
 - Após salvar a certidão Sem relacionamento, conferir conteúdo (tipo e CPF/CNPJ), identificar a nova aba do PDF, fechar com Ctrl+W, confirmar a aba original e reutilizar a navegação menu de três listras > Minuta > + Nova já validada na rotina Com relacionamento. A execução sequencial prossegue para a próxima linha em ambas as rotinas. Mantida pausa por Nome divergente, linha inválida, duplicidade ou falha. Nenhuma nova calibração: reutiliza menu_sisbajud e menu_minuta. Teste presencial da transição Sem relacionamento pendente.
 
