@@ -122,8 +122,62 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
             if rect.bottom>doc.top+5 or rect.top<doc.top-55:
                 continue
             add_name(label,1 if kind in ("Text","Hyperlink") else 2,abs(doc.top-rect.bottom))
+        # Some Chromium cells expose their accessible name in a parent,
+        # or through TextPattern rather than separate visible Text controls.
+        if not name_candidates:
+            node=documents[0][0]
+            for level in range(5):
+                try:
+                    if node is None:
+                        break
+                    rect=node.rectangle()
+                    if rect.left>=hx[0] or rect.right>hx[0] or rect.top<header_bottom-8 or rect.bottom-rect.top>max(100,3*(doc.bottom-doc.top)):
+                        break
+                    sources=[node.window_text(),node.element_info.name]
+                    try:
+                        sources.append(node.iface_text.DocumentRange.GetText(-1))
+                    except Exception:
+                        pass
+                    try:
+                        sources.append(node.element_info.element.CurrentHelpText)
+                    except Exception:
+                        pass
+                    for label in sources:
+                        if label and digits(label)==expected:
+                            add_name(label,0,level)
+                    for child in node.descendants():
+                        try:
+                            cr=child.rectangle()
+                            if cr.left>=hx[0] or cr.right>hx[0] or cr.top<header_bottom-8 or cr.bottom>rect.bottom+3:
+                                continue
+                            if child.is_visible():
+                                add_name(child.window_text(),1,level)
+                        except Exception:
+                            continue
+                    if name_candidates:
+                        break
+                    node=node.parent()
+                except Exception:
+                    break
+        # Last resort: inspect the identification column's accessible text
+        # above the exact document, independent of alignment or control type.
+        if not name_candidates:
+            for _,kind,label,rect in entries:
+                if kind in ("Button","Edit","HeaderItem","Document","Window"):
+                    continue
+                if rect.left>=hx[0] or rect.right>hx[0] or rect.top<header_bottom-4:
+                    continue
+                if rect.bottom>doc.bottom+3 or rect.top<doc.top-70:
+                    continue
+                if not re.search(r"[A-Za-zÀ-ÿ]",label):
+                    continue
+                add_name(label,2,abs(doc.top-rect.bottom))
+        if name_candidates:
+            log("grade: texto do nome localizado na célula de identificação.")
         if not name_candidates:
             log("grade: CPF/CNPJ localizado, mas nenhum texto de nome associado à mesma linha.")
+            nearby=[(kind,rect.left-doc.left,rect.top-doc.top,rect.right-rect.left,rect.bottom-rect.top,len(label)) for _,kind,label,rect in entries if rect.left<hx[0] and abs(rect.top-doc.top)<=70]
+            log("grade: diagnóstico estrutural (tipo, dx, dy, largura, altura, caracteres): "+str(nearby[:20]))
             return None,"nome da linha não identificado"
         priority=min(p for p,_,_ in name_candidates)
         best=min(d for p,d,_ in name_candidates if p==priority)
