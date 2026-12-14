@@ -240,6 +240,54 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
     def menu_pause(seconds):
         if stop.wait(seconds):
             raise RuntimeError("certidão: interrompida.")
+    # Snapshot browser tabs before generating the certificate, as in receipts.
+    def tabs():
+        result=[]
+        for item in window.descendants(control_type="TabItem"):
+            try:
+                if item.is_visible():
+                    result.append(item)
+            except Exception:
+                continue
+        return result
+    before=tabs()
+    before_ids={tuple(t.element_info.runtime_id or ()) for t in before}
+    if not before_ids or () in before_ids:
+        raise RuntimeError("certidão: abas do Edge não identificadas antes da geração.")
+    def finish():
+        # Do not close the SISBAJUD tab or advance if the PDF cannot be verified.
+        from pypdf import PdfReader
+        with destination.open("rb") as stream:
+            pdf=PdfReader(stream)
+            text=" ".join(p.extract_text() or "" for p in pdf.pages)
+        if "certidao de impossibilidade de protocolo" not in norm(text):
+            raise RuntimeError("certidão: tipo do PDF salvo não conferido.")
+        pattern=r"(?<![0-9])"+r"[.\-/\s]*".join(re.escape(d) for d in expected)+r"(?![0-9])"
+        if not re.search(pattern,text):
+            raise RuntimeError("certidão: CPF/CNPJ do PDF salvo não conferido.")
+        log("certidão: conteúdo do PDF salvo conferido.")
+        if stop.is_set() or u.GetForegroundWindow()!=ctx[0]:
+            raise RuntimeError("certidão: foco alterado antes de fechar a aba.")
+        current=tabs()
+        selected=[t for t in current if t.is_selected()]
+        current_ids={tuple(t.element_info.runtime_id or ()) for t in current}
+        if len(selected)!=1 or len(current_ids-before_ids)!=1 or not before_ids.issubset(current_ids) or tuple(selected[0].element_info.runtime_id or ()) not in current_ids-before_ids:
+            raise RuntimeError("certidão: nova aba PDF não confirmada; Ctrl+W não enviado.")
+        pg.hotkey("ctrl","w")
+        log("certidão: aba do PDF fechada.")
+        for _ in range(30):
+            if stop.wait(.2):
+                raise RuntimeError("retorno: interrompido.")
+            try:
+                if contexto()==ctx and {tuple(t.element_info.runtime_id or ()) for t in tabs()}==before_ids:
+                    break
+            except ValueError:
+                continue
+        else:
+            raise RuntimeError("retorno: aba original do SISBAJUD não confirmada.")
+        from recibo import voltar_minutas
+        voltar_minutas(ctx,stop,log,refs)
+        return True
     actions_rect=actions.rectangle()
     actions.click_input()
     log("certidão: clique nos três pontos enviado.")
@@ -449,7 +497,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
         return candidates[0] if candidates else None
     if downloads.concluir():
         log("certidão: PDF baixado automaticamente, conferido e salvo na pasta Sem relacionamento.")
-        return True
+        return finish()
     if find_dialog() is not None:
         raise RuntimeError("certidão: já existe um diálogo antes do clique no disquete.")
     # Generic toolbar icon supplied by the operator, without case data.
@@ -534,7 +582,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
             raise RuntimeError("certidão: interrompida.")
         if downloads.concluir():
             log("certidão: PDF baixado automaticamente, conferido e salvo na pasta Sem relacionamento.")
-            return True
+            return finish()
         dialog=find_dialog()
         if dialog is not None:
             break
@@ -601,7 +649,7 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
                 with destination.open("rb") as file:
                     if file.read(5)==b"%PDF-":
                         log("certidão: PDF localizado na pasta Sem relacionamento.")
-                        return True
+                        return finish()
             except OSError:
                 pass
     raise RuntimeError("certidão: PDF não confirmado no destino.")
