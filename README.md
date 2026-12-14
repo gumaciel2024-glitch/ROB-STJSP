@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.39
+# ROB-STJSP — v0.8.40
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Preenche e salva a minuta de uma linha selecionada, sem protocolar.
 
@@ -156,3 +156,6 @@ Validação funcional pelo operador em 14/12/2026: versão 0.8.38 aprovada como 
 
 ## Rotina Com relacionamento (v0.8.39)
 Rotina Com relacionamento habilitada: após conferência do CPF/CNPJ e similaridade nominal mínima de 75%, qualquer combinação numérica diferente de 0/0 retorna ao topo e aciona uma única vez o botão Salvar da minuta, identificado pela imagem salvar.png e pelo controle acessível Salvar. Reutiliza calibração existente; não requer novos campos. A rotina Sem relacionamento da v0.8.38 permanece inalterada em seu comportamento. O log registra solicitação de salvamento, não confirmação de persistência. Nenhum protocolo enviado. Teste presencial da rotina Com relacionamento pendente; execução ainda individual.
+
+## Abertura da confirmação de protocolo (v0.8.40)
+Rotina Com relacionamento da v0.8.39 validada pelo operador. Na v0.8.40, após salvar, aguarda a tela Dados da Minuta de Bloqueio de Valores, confere o número do processo e identifica unicamente o botão Protocolar. A calibração protocolar.png é opcional e, se disponível, é conferida com o controle acessível. Clica uma vez para abrir a janela de confirmação por senha e encerra a automação sem inserir senha ou clicar em Confirmar. A rotina Sem relacionamento permanece inalterada. Teste presencial da nova etapa pendente; nenhuma protocolização efetiva automatizada.
