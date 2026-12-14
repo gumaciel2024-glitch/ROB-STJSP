@@ -1,4 +1,4 @@
-# ROB-STJSP — v0.8.45
+# ROB-STJSP — v0.8.46
 
 Aplicação única Windows para importar planilha, calibrar imagens e testar reconhecimento/navegação no SISBAJUD. Processa uma linha selecionada: gera certidão sem relacionamento ou salva minuta e, mediante senha local obrigatória, envia confirmação de protocolo.
 
@@ -180,3 +180,6 @@ v0.8.45: após confirmação de protocolo na rotina Com relacionamento, aguarda 
 
 ## Validação funcional — Com relacionamento v0.8.45
 Validação informada pelo operador: rotina Com relacionamento da versão 0.8.45 aprovada, incluindo o fluxo de recibo e retorno à lista. Preservar o código aprovado. A transição após Sem relacionamento e Nome divergente permanece pendente de definição e validação. Registro baseado na aprovação do operador, sem teste independente.
+
+## Retorno Sem relacionamento (v0.8.46)
+Após salvar a certidão Sem relacionamento, conferir conteúdo (tipo e CPF/CNPJ), identificar a nova aba do PDF, fechar com Ctrl+W, confirmar a aba original e reutilizar a navegação menu de três listras > Minuta > + Nova já validada na rotina Com relacionamento. A execução sequencial prossegue para a próxima linha em ambas as rotinas. Mantida pausa por Nome divergente, linha inválida, duplicidade ou falha. Nenhuma nova calibração: reutiliza menu_sisbajud e menu_minuta. Teste presencial da transição Sem relacionamento pendente.
