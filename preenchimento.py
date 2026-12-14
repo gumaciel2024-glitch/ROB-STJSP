@@ -16,6 +16,8 @@ from planilha import digits, parse_money, validate
 def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
     if validate(values):
         raise ValueError("Registro inválido.")
+    if not senha_protocolo:
+        raise ValueError("Informe a senha para protocolar antes da execução.")
     def check():
         if stop.is_set() or contexto()!=ctx:
             raise RuntimeError("Execução interrompida ou janela alterada.")
@@ -467,8 +469,7 @@ def preencher(refs, values, ctx, stop, log, senha_protocolo=None):
         else:
             raise RuntimeError("protocolar: janela de confirmação não reconhecida; nenhuma senha inserida nem confirmação enviada.")
         if not senha_protocolo:
-            log("protocolar: senha não fornecida; aguardando ação manual.")
-            return "aguardando_senha"
+            raise RuntimeError("protocolar: senha obrigatória não fornecida; nenhuma confirmação enviada.")
 
         def modal_controls():
             # Locate the smallest common container of the exact prompt,
