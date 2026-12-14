@@ -74,8 +74,8 @@ class observar_downloads:
                     text=" ".join(page.extract_text() or "" for page in reader.pages)
                 if "certidao de impossibilidade de protocolo" not in _norm(text):
                     continue
-                docs=re.findall(r"(?<!\\d)(?:\\d{2}\\.\\d{3}\\.\\d{3}/\\d{4}-\\d{2}|\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}|\\d{14}|\\d{11})(?!\\d)",text)
-                if not any(re.sub(r"\\D","",d)==self.expected for d in docs):
+                docs=re.findall(r"(?<!\d)(?:\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{14}|\d{11})(?!\d)",text)
+                if not any(re.sub(r"\D","",d)==self.expected for d in docs):
                     continue
                 s=p.stat()
                 if (s.st_size,s.st_mtime_ns)==state:
