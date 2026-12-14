@@ -73,7 +73,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.42")
+    root.title("ROB-STJSP | 0.8.43")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -81,7 +81,7 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.42  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.43  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
@@ -98,7 +98,7 @@ def main():
     senha_protocolo.trace_add("write",atualizar_senha)
     ttk.Label(cred,textvariable=senha_status,style="Muted.TLabel").pack(side="left",padx=8)
     ttk.Button(cred,text="Limpar",style="Compact.TButton",command=lambda:senha_protocolo.set("")).pack(side="left",padx=8)
-    ttk.Label(cred,text="Uso único • não gravada em disco",style="Muted.TLabel").pack(side="left",padx=6)
+    ttk.Label(cred,text="Somente nesta execução da aplicação • não gravada em disco",style="Muted.TLabel").pack(side="left",padx=6)
     selected=tk.StringVar(value="nova")
     states={k:tk.StringVar() for k,_ in TARGETS}
     stop=threading.Event()
@@ -311,20 +311,23 @@ def main():
             messagebox.showerror("Calibração","Imagens ausentes: "+", ".join(missing))
             return
         senha=senha_protocolo.get()
-        senha_protocolo.set("")
+        if not senha:
+            status.set("Informe a senha para protocolar antes de iniciar.")
+            senha_entry.focus_set()
+            return
         def action():
             ctx=contexto()
             refs={}
             for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf","protocolar") if path(k).is_file()):
                 with Image.open(path(key)) as im:
                     refs[key]=im.copy()
-            logs=["protocolar: senha fornecida na aplicação (uso único)." if senha else "protocolar: senha não fornecida; confirmação manual."]
+            logs=["protocolar: senha real fornecida na aplicação; confirmação automática habilitada."]
             def worker():
                 try:
                     outcome=preencher(refs,values,ctx,stop,logs.append,senha_protocolo=senha)
-                    logs.append({"certidao":"Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada.","nome_divergente":"Nome divergente. Linha ignorada; selecione o próximo processo após retornar à lista no SISBAJUD.","aguardando_senha":"Com relacionamento: minuta salva e janela de senha aberta. Nenhuma senha inserida ou protocolização confirmada.","confirmacao_enviada":"Com relacionamento: confirmação enviada uma única vez; confira o resultado no SISBAJUD."}[outcome])
+                    logs.append({"certidao":"Fim da execução. Certidão PDF localizada; nenhuma minuta salva ou protocolada.","nome_divergente":"Nome divergente. Linha ignorada; selecione o próximo processo após retornar à lista no SISBAJUD.","confirmacao_enviada":"Com relacionamento: confirmação enviada uma única vez; confira o resultado no SISBAJUD."}[outcome])
                 except Exception as exc:
-                    logs.append("Interrompido: "+str(exc))
+                    logs.append("Interrompido: "+str(exc).replace(senha,"[credencial omitida]"))
             t=threading.Thread(target=worker,daemon=True)
             t.start()
             def poll():
@@ -385,7 +388,7 @@ def main():
     ttk.Button(test,text="Parar",style="Stop.TButton",command=cancel).pack(anchor="w",pady=8)
     ttk.Label(test,text="Interrupção emergencial: canto superior esquerdo do monitor.").pack(anchor="w")
     ttk.Label(root,textvariable=status,wraplength=1150,style="Muted.TLabel").pack(anchor="w",padx=15,pady=8)
-    root.protocol("WM_DELETE_WINDOW",lambda:(stop.set(),root.destroy()))
+    root.protocol("WM_DELETE_WINDOW",lambda:(stop.set(),senha_protocolo.set(""),root.destroy()))
     root.mainloop()
 
 if __name__=="__main__":
