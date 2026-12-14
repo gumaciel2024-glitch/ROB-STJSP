@@ -39,8 +39,10 @@ def _folders():
     return {p.resolve() for p in folders if p.is_dir()}
 
 class observar_downloads:
-    def __init__(self,expected,destination):
+    def __init__(self,expected,destination,titulo="certidao de impossibilidade de protocolo",processo=None):
         self.expected=expected
+        self.titulo=titulo
+        self.processo=processo
         self.destination=destination
         self.folders=_folders()
         self.baseline=self._files()
@@ -72,11 +74,15 @@ class observar_downloads:
                     stream.seek(0)
                     reader=PdfReader(stream)
                     text=" ".join(page.extract_text() or "" for page in reader.pages)
-                if "certidao de impossibilidade de protocolo" not in _norm(text):
+                if self.titulo not in _norm(text):
                     continue
                 docs=re.findall(r"(?<!\d)(?:\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{14}|\d{11})(?!\d)",text)
                 if not any(re.sub(r"\D","",d)==self.expected for d in docs):
                     continue
+                if self.processo:
+                    pattern=r"(?<![0-9])"+r"[.\-/\s]*".join(re.escape(d) for d in self.processo)+r"(?![0-9])"
+                    if not re.search(pattern,text):
+                        continue
                 s=p.stat()
                 if (s.st_size,s.st_mtime_ns)==state:
                     matches.append(p)
