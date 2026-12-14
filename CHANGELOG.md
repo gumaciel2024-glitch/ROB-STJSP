@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.41 — 2026-12-14
+- Operador validou a abertura da janela de senha na v0.8.40. A v0.8.41 adiciona campo mascarado Senha para protocolar no cabeçalho da aplicação, com botão Limpar. A senha é opcional, de uso único por teste, mantida apenas em memória e retirada do campo ao iniciar; não é registrada em log, arquivo, planilha ou clipboard pelo robô. Se vazia, mantém a confirmação manual da v0.8.40. Se preenchida, somente após a identificação da rotina Com relacionamento, conferência do processo, abertura da janela correta e identificação única do Edit protegido (IsPassword) e Confirmar no mesmo contêiner, usa ValuePattern.SetValue e, quando habilitado, clica em Confirmar uma única vez. O log registra envio da confirmação, não sucesso efetivo; conferir resultado no SISBAJUD. Sem relacionamento não utiliza a senha. Não há tentativa automática repetida nem novas dependências. Validação presencial da nova etapa pendente; suporte a ValuePattern depende do Edge. Execução individual preservada.
+
 ## 0.8.40 — 2026-12-14
 - Rotina Com relacionamento da v0.8.39 validada pelo operador. Na v0.8.40, após salvar, aguarda a tela Dados da Minuta de Bloqueio de Valores, confere o número do processo e identifica unicamente o botão Protocolar. A calibração protocolar.png é opcional e, se disponível, é conferida com o controle acessível. Clica uma vez para abrir a janela de confirmação por senha e encerra a automação sem inserir senha ou clicar em Confirmar. A rotina Sem relacionamento permanece inalterada. Teste presencial da nova etapa pendente; nenhuma protocolização efetiva automatizada.
 
