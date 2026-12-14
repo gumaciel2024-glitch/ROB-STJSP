@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.45 — 2026-12-14
+- v0.8.45: após confirmação de protocolo na rotina Com relacionamento, aguarda detalhamento da ordem judicial, confere CNJ e indicadores de protocolamento, gera recibo, salva PDF local em Com relacionamento/<CNJ>.pdf e confere título, CNJ e CPF/CNPJ no conteúdo. Fecha somente nova aba identificada do Edge com Ctrl+W; retorna pelo menu de três listras > Minuta e confirma + Nova. Novo modo sequencial começa na linha selecionada e avança na ordem da planilha, somente após recibo conferido e retorno confirmado. Pausa em Sem relacionamento ou Nome divergente até definir retorno/abandono seguro dessas rotinas, linha inválida, duplicidade de CNJ na execução, PDF local existente ou qualquer falha; não repete protocolo automaticamente. Se houver falha após Confirmar, conferir a ordem judicial antes de reiniciar. Novas referências obrigatórias: titulo_recibo, menu_sisbajud, menu_minuta; gerar_recibo opcional; reutiliza salvar_pdf. Aba de calibração rolável. Pasta Com relacionamento e nome CNJ adotados por analogia à rotina anterior. Não publica dados processuais. Teste Windows/Edge pendente; não houve teste de integração independente. Rotina de preenchimento, senha e certidão validada v0.8.44 preservada.
+
 ### Validação da versão 0.8.44 — 2026-12-14
 - Validação funcional informada pelo operador em 14/12/2026: versão 0.8.44 aprovada para as rotinas Sem relacionamento e Com relacionamento, incluindo digitação da senha de sessão e clique automático em Confirmar. Preservar o código validado. A verificação automática do resultado efetivo da protocolização, a transição entre processos e a execução sequencial permanecem pendentes. Não houve teste independente adicional.
 
