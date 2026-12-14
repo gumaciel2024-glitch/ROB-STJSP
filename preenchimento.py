@@ -443,6 +443,10 @@ def preencher(refs, values, ctx, stop, log):
     outcome=tratar_sem_relacionamento(values,ctx,stop,log,wait,refs)
     if outcome is True:
         return "certidao"
-    if outcome in ("nome_divergente","com_relacionamento"):
+    if outcome=="nome_divergente":
         return outcome
+    if outcome=="com_relacionamento":
+        log("Com relacionamento: iniciando salvamento da minuta.")
+        salvar_minuta()
+        return "minuta"
     raise RuntimeError("Resultado da conferência não reconhecido.")
