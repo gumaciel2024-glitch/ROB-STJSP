@@ -85,29 +85,49 @@ def tratar_sem_relacionamento(values,ctx,stop,log,wait,refs=None):
         # Document is commonly the second text line in the identification
         # cell; allow the name and indicators slightly above its baseline.
         tolerance=max(18,min(40,2*(doc.bottom-doc.top)))
-        # Read the name independently of similarity, in the cell with the exact document.
+        # The name is left-aligned, above the document. Its rectangle can
+        # be much wider than the document, even across the header midpoint.
+        # Prefer the closest accessible text on the same left alignment.
         name_candidates=[]
-        for _,kind,label,rect in entries:
-            if kind not in ("Text","DataItem","Custom","Group"):
-                continue
-            x,y=center(rect)
-            if not (x<hx[0] and y>header_bottom and abs(y-dy)<=tolerance):
-                continue
-            if rect.right>hx[0] or rect.right<doc.left or rect.left>doc.right:
-                continue
+        def add_name(label,priority,distance):
             for line in label.splitlines():
                 line=line.strip()
-                if digits(line)==expected or not re.search(r"[A-Za-zÀ-ÿ]",line):
+                if digits(line)==expected:
+                    # Combined cell names can include the document on one line.
+                    m=re.search(r"(?<![0-9])(?:[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}/[0-9]{4}-[0-9]{2}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}|[0-9]{11,14})(?![0-9])",line)
+                    if m and digits(m.group())==expected:
+                        line=line[:m.start()].strip(" :-")
+                    else:
+                        continue
+                if not re.search(r"[A-Za-zÀ-ÿ]",line):
                     continue
-                if y>dy+3 and kind=="Text":
+                if nome_normalizado(line) in ("identificacao","relacionamentos","atingidas","acoes","cpf","cnpj","cpf cnpj"):
                     continue
-                if nome_normalizado(line) in ("identificacao","relacionamentos","atingidas","acoes"):
-                    continue
-                name_candidates.append((0 if kind=="Text" else 1,line))
+                name_candidates.append((priority,distance,line))
+        # The accessible cell may carry both name and document.
+        for _,kind,label,rect in entries:
+            if kind not in ("Text","DataItem","Custom","Group","Hyperlink","ListItem","Pane"):
+                continue
+            x,y=center(rect)
+            if rect.top<header_bottom-4 or rect.left>=hx[0]:
+                continue
+            if abs(y-dy)>max(50,tolerance):
+                continue
+            if digits(label)==expected and re.search(r"[A-Za-zÀ-ÿ]",label):
+                if rect.left<=doc.left+32 and rect.right>=doc.left:
+                    add_name(label,0,abs(y-dy))
+                continue
+            if abs(rect.left-doc.left)>max(32,doc.bottom-doc.top):
+                continue
+            if rect.bottom>doc.top+5 or rect.top<doc.top-55:
+                continue
+            add_name(label,1 if kind in ("Text","Hyperlink") else 2,abs(doc.top-rect.bottom))
         if not name_candidates:
+            log("grade: CPF/CNPJ localizado, mas nenhum texto de nome associado à mesma linha.")
             return None,"nome da linha não identificado"
-        priority=min(p for p,_ in name_candidates)
-        names={nome_normalizado(n):n for p,n in name_candidates if p==priority}
+        priority=min(p for p,_,_ in name_candidates)
+        best=min(d for p,d,_ in name_candidates if p==priority)
+        names={nome_normalizado(n):n for p,d,n in name_candidates if p==priority and d<=best+3}
         if len(names)!=1:
             return None,"nome da linha ambíguo"
         score=similaridade_nome(values[3],next(iter(names.values())))
