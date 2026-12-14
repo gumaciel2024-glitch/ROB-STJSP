@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## 0.8.39 — 2026-12-14
+- Rotina Com relacionamento habilitada: após conferência do CPF/CNPJ e similaridade nominal mínima de 75%, qualquer combinação numérica diferente de 0/0 retorna ao topo e aciona uma única vez o botão Salvar da minuta, identificado pela imagem salvar.png e pelo controle acessível Salvar. Reutiliza calibração existente; não requer novos campos. A rotina Sem relacionamento da v0.8.38 permanece inalterada em seu comportamento. O log registra solicitação de salvamento, não confirmação de persistência. Nenhum protocolo enviado. Teste presencial da rotina Com relacionamento pendente; execução ainda individual.
+
 ### Validação da versão 0.8.38 — 2026-12-14
 - Validação funcional pelo operador em 14/12/2026: versão 0.8.38 aprovada como referência da rotina Sem relacionamento. Após conferir CPF/CNPJ e similaridade nominal mínima de 75%, somente Relacionamentos=0 e Atingidas=0 acionam geração e salvamento da certidão PDF na pasta local Sem relacionamento, pelo número CNJ. Preservar esta rotina nas próximas versões. Rotina Com relacionamento e transição automática entre processos ainda pendentes. Registro de validação informado pelo operador, sem novo teste independente.
 
