@@ -73,7 +73,7 @@ def main():
     FOLDER.mkdir(parents=True,exist_ok=True)
     pg.FAILSAFE=True
     root=tk.Tk()
-    root.title("ROB-STJSP | 0.8.41")
+    root.title("ROB-STJSP | 0.8.42")
     root.geometry("1200x690")
     root.minsize(950,580)
     aplicar_tema(root)
@@ -81,16 +81,24 @@ def main():
     header.pack(fill="x")
     ttk.Label(header,text="ROB-STJSP",style="Title.TLabel").pack(side="left")
     ttk.Label(header,text="  |  AUTOMAÇÃO JUDICIAL",style="Accent.TLabel").pack(side="left",padx=8)
-    ttk.Label(header,text="v0.8.41  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
+    ttk.Label(header,text="v0.8.42  •  SISBAJUD",style="Muted.TLabel").pack(side="right")
     tk.Frame(root,bg=ACCENT,height=1).pack(fill="x",padx=22)
     status=tk.StringVar(value="Carregue a planilha ou calibre as imagens.")
     senha_protocolo=tk.StringVar(value="")
     cred=ttk.Frame(root,padding=(24,4))
     cred.pack(fill="x")
     ttk.Label(cred,text="Senha para protocolar",style="Accent.TLabel").pack(side="left",padx=(0,12))
-    ttk.Entry(cred,textvariable=senha_protocolo,show="*",width=28).pack(side="left")
+    senha_entry=tk.Entry(cred,textvariable=senha_protocolo,show="\u2022",width=28,
+                        bg=PANEL,fg=FG,insertbackground=FG,selectbackground=ACCENT,
+                        selectforeground=BG,relief="solid",bd=1,exportselection=False)
+    senha_entry.pack(side="left",ipady=6)
+    senha_status=tk.StringVar(value="Senha não informada")
+    def atualizar_senha(*_):
+        senha_status.set("Senha informada" if senha_protocolo.get() else "Senha não informada")
+    senha_protocolo.trace_add("write",atualizar_senha)
+    ttk.Label(cred,textvariable=senha_status,style="Muted.TLabel").pack(side="left",padx=8)
     ttk.Button(cred,text="Limpar",style="Compact.TButton",command=lambda:senha_protocolo.set("")).pack(side="left",padx=8)
-    ttk.Label(cred,text="Uso único no teste • não gravada em disco • vazia: confirmação manual",style="Muted.TLabel").pack(side="left",padx=6)
+    ttk.Label(cred,text="Uso único • não gravada em disco",style="Muted.TLabel").pack(side="left",padx=6)
     selected=tk.StringVar(value="nova")
     states={k:tk.StringVar() for k,_ in TARGETS}
     stop=threading.Event()
@@ -310,7 +318,7 @@ def main():
             for key in needed+tuple(k for k in ("gerar_certidao","titulo_certidao","salvar_pdf","protocolar") if path(k).is_file()):
                 with Image.open(path(key)) as im:
                     refs[key]=im.copy()
-            logs=[]
+            logs=["protocolar: senha fornecida na aplicação (uso único)." if senha else "protocolar: senha não fornecida; confirmação manual."]
             def worker():
                 try:
                     outcome=preencher(refs,values,ctx,stop,logs.append,senha_protocolo=senha)
